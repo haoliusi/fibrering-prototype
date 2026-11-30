@@ -1,4 +1,52 @@
 <!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f5ed"><meta name="description" content="FibreRing: a gentle, interactive prototype for building everyday fiber habits."><title>FibreRing — A little more, every day</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
 <body>
-<div class="device-stage"><main class="phone" aria-label="FibreRing app"><div class="device-status" aria-hidden="true"><span>9:41</span><span class="island"></span><span>▮▮▮ ▰</span></div><header class="app-header"><button class="header-back" id="header-back" data-act="back" aria-label="Go back" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><div class="small-brand">FibreRing</div></header><div class="scr" id="scr"></div><nav class="nav" id="nav" aria-label="Primary"></nav></main></div><script src="app.js"></script></body></html>
+<div class="device-stage">
+  <main class="phone" aria-label="FibreRing app">
+    <div class="device-status" aria-hidden="true"><span>9:41</span><span class="island"></span><span>▮▮▮ ▰</span></div>
+    <header class="app-header"><div class="small-brand"><span class="brand-ring" aria-hidden="true"></span>FibreRing</div></header>
+    <nav class="setup-steps" id="setup-steps" aria-label="Setup steps" hidden></nav>
+    <div class="scr" id="scr"></div>
+    <footer class="setup-footer" id="setup-footer" hidden>
+      <div class="setup-summary" id="setup-summary" hidden>
+        <span id="staple-count" role="status"><span id="staple-count-value"></span> <span id="staple-count-label"></span></span>
+        <button type="button" class="link" data-act="toMine">Review</button>
+      </div>
+      <div class="setup-actions" id="setup-actions"></div>
+    </footer>
+    <nav class="nav" id="nav" aria-label="Primary" hidden></nav>
+    <span class="sr-only" id="habit-update" role="status"></span>
+    <dialog class="app-dialog" id="staple-dialog" aria-labelledby="staple-dialog-title">
+      <form id="staple-form">
+        <h2 id="staple-dialog-title" tabindex="-1" autofocus>Add a staple</h2>
+        <label for="staple-name">Staple name</label>
+        <input id="staple-name" maxlength="60" required placeholder="e.g. Regular pasta">
+        <label for="staple-freq">Times per week</label>
+        <select id="staple-freq">
+          <option>1</option><option>2</option><option selected>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option>
+        </select>
+        <div class="staple-actions">
+          <button class="btn ghost" type="button" data-act="closeDialog">Cancel</button>
+          <button class="btn" type="submit">Add staple</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="app-dialog" id="sources-dialog" aria-labelledby="sources-title" aria-describedby="sources-description">
+      <div class="sources-content">
+        <h2 id="sources-title" tabindex="-1" autofocus>Portion sizes &amp; sources</h2>
+        <p id="sources-description" class="mut">Reference portions and example products. Fiber varies by brand and preparation.</p>
+        <ul class="sources-list">
+          <li><a href="https://www.nal.usda.gov/sites/default/files/page-files/Total_Dietary_Fiber.pdf" target="_blank" rel="noopener">USDA nutrient data</a></li>
+          <li><a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a></li>
+          <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK589559/table/usdaddb12.tab1/" target="_blank" rel="noopener">USDA cereal baseline</a></li>
+          <li><a href="https://www.dietaryguidelines.gov/sites/default/files/2024-08/Food-Sources-Fiber-Standard-508C.pdf" target="_blank" rel="noopener">USDA/HHS portions</a></li>
+          <li><a href="https://nutrition.va.gov/NUTRITION/docs/UpdatedPatientEd/FiberContentofFoods2021.pdf" target="_blank" rel="noopener">VA oatmeal data</a></li>
+        </ul>
+        <button class="btn ghost" type="button" data-act="closeDialog">Close</button>
+      </div>
+    </dialog>
+  </main>
+</div>
+<script src="app.js"></script>
+</body></html>

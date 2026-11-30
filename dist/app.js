@@ -38,7 +38,7 @@ var INITIAL=JSON.parse(JSON.stringify(S));
 try { var saved=JSON.parse(localStorage.getItem("fibrering-v1")); if(saved && saved.onb>=0) {
   S=Object.assign(S,saved);
   // Existing completed setups should open with the new primary navigation.
-  S.onboarded ??= !!(saved.planConfirmed && saved.habit?.anchorChosen && saved.habit?.foodChosen);
+  S.onboarded ??= !!(saved.tab >= 3 && saved.planConfirmed && saved.habit?.anchorChosen && saved.habit?.foodChosen);
   S.habit.anchorChosen ??= saved.tab>=3 || !!S.habitEntry || S.habit.anchor!=='Lunch';
   S.habit.foodChosen ??= saved.tab>=3 || !!S.habitEntry || S.habit.food!=='black beans';
   if((saved.fiberVersion||0)<2) {
@@ -63,12 +63,14 @@ try { var saved=JSON.parse(localStorage.getItem("fibrering-v1")); if(saved && sa
 } } catch(e) {}
 S.onb=3;
 document.documentElement.dataset.theme="light";
-S.editing=false;S.tab=S.onboarded?4:0;
+S.onboarded ??= false;
+S.staplesReviewed ??= S.tab >= 1 || !!S.planConfirmed;
+S.editing = false;
+S.tab = S.onboarded ? 4 : Math.min(S.tab, 2);
 S.customStaples=Array.isArray(S.customStaples)?S.customStaples:[];
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function staples(){return STAPLES.concat(S.customStaples.map(x=>({...x,cat:'custom',name:esc(x.name),to:'a higher-fiber alternative'})))}
 if(S.cat!=='all'&&!CATS.some(c=>c.id===S.cat))S.cat='all';
-var showMore=false;
 S.swapChoices=S.swapChoices||{};S.declined=S.declined||{};
 // Grams of fiber per portion. USDA SR Legacy / FoodData Central and USDA/HHS/VA
 // portion tables. Options listed in `examples` vary widely by brand.
@@ -134,18 +136,102 @@ function habitPortion() {
 function habitReady() {
   return S.habit.anchorChosen && S.habit.foodChosen && S.habit.cups > 0;
 }
-const SWAP_SOURCES = '<p class="mut">Reference portions and example products. Fiber varies by brand and preparation. <a href="https://www.nal.usda.gov/sites/default/files/page-files/Total_Dietary_Fiber.pdf" target="_blank" rel="noopener">USDA nutrient data</a> · <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK589559/table/usdaddb12.tab1/" target="_blank" rel="noopener">USDA cereal baseline</a> · <a href="https://www.dietaryguidelines.gov/sites/default/files/2024-08/Food-Sources-Fiber-Standard-508C.pdf" target="_blank" rel="noopener">USDA/HHS portions</a> · <a href="https://nutrition.va.gov/NUTRITION/docs/UpdatedPatientEd/FiberContentofFoods2021.pdf" target="_blank" rel="noopener">VA oatmeal data</a></p>';
+function updateHabitPreview() {
+  const {anchor, food, cups} = S.habit;
+  const ready = habitReady();
+  const portion = ({0.25: '¼', 0.5: '½', 0.75: '¾'})[cups] ?? cups;
+  el('habit-plan').textContent = ready
+    ? `When I serve ${anchor.toLowerCase()}, I’ll add ${portion} ${cups > 1 ? 'cups' : 'cup'} of cooked ${food}.`
+    : 'Choose a meal, food, and portion to see your plan.';
+  el('habit-estimate').hidden = !S.habit.foodChosen || cups <= 0;
+  el('habit-estimate-value').textContent = habitGain();
+  el('setup-next').disabled = !ready || (!S.editing && lastAvailableSetupStep() !== 2);
+}
+function announceHabitChange(animateEstimate) {
+  const estimate = el('habit-estimate');
+  if (estimate.hidden) return;
+  const plan = habitReady() ? el('habit-plan').textContent+' ' : '';
+  const status = el('habit-update');
+  const update = `${plan}${estimate.textContent}.`;
+  if (status.textContent === update) return;
+  status.textContent = update;
+  if (animateEstimate) animateValue(el('habit-estimate-value'));
+}
 
-var TABS=["Check-in","Swaps","Habit","Notification","Today","Progress","Preferences","Shopping"];
+const SETUP_LABELS = ['Check-in', 'Swaps', 'Habit'];
+const PRIMARY_TABS = [
+  {label: 'Today', screen: 4, icon: '<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2m-6 8 2 2 4-4"/>'},
+  {label: 'Progress', screen: 5, icon: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/>'},
+  {label: 'Shopping', screen: 7, icon: '<path d="M3 10h18l-2 8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2l-2-8Zm4 0 4-6m6 6-4-6m-3 10v3m4-3v3"/>'},
+  {label: 'Preferences', screen: 6, icon: '<path d="M4 6h8m4 0h4M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>'}
+];
+const CHECK_ICON = '<path pathLength="1" d="m5 12 4 4L19 6"/>';
+const BACK_ICON = '<path d="m14 6-6 6 6 6"/>';
+const INFO_ICON = '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const motionEasing = getComputedStyle(document.documentElement).getPropertyValue('--motion-arrive').trim();
+const activeMotion = new Set();
+reducedMotion.addEventListener('change', event => {
+  if (event.matches) activeMotion.forEach(animation => animation.cancel());
+});
+const stapleDialog = el('staple-dialog');
+const stapleForm = el('staple-form');
+const stapleName = el('staple-name');
 var openOpts={},swapFormFor=null;
 
-function navIcon(i){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+[
-'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2M9 12l2 2 4-4"/>',
-'<path d="M4 7h15l-4-4m4 4-4 4M20 17H5l4-4m-4 4 4 4"/>',
-'<path d="M20 4C9 3 3 10 7 16s14 2 13-12ZM5 21l10-11"/>',
-'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
-'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/>'
-][i===3?3:i>3?i-1:i]+'</svg>'}
+function lineIcon(paths) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
+}
+function selectedStaples() {
+  return staples().filter(staple => S.on[staple.id]);
+}
+function hasMealPlan(selection = selectedStaples()) {
+  return selection.some(staple => S.adopted[staple.id]);
+}
+function lastAvailableSetupStep(selection = selectedStaples()) {
+  if (!selection.length || !S.staplesReviewed) return 0;
+  return S.planConfirmed && hasMealPlan(selection) ? 2 : 1;
+}
+function playMotion(element, frames, duration) {
+  if (!element?.animate || reducedMotion.matches) return;
+  for (const animation of element.getAnimations()) {
+    if (activeMotion.has(animation)) animation.cancel();
+  }
+  const animation = element.animate(frames, {duration, easing: motionEasing});
+  const release = () => activeMotion.delete(animation);
+  activeMotion.add(animation);
+  animation.finished.then(release, release);
+  return animation;
+}
+function animateValue(element) {
+  playMotion(element, [{transform: 'translateY(5px)'}, {transform: 'none'}], 180);
+}
+function animateCheck(action, id) {
+  const check = el('scr').querySelector(`[data-act="${action}"][data-id="${CSS.escape(id)}"][aria-pressed="true"] path[pathLength]`);
+  playMotion(check, [
+    {strokeDasharray: '1', strokeDashoffset: '1'},
+    {strokeDasharray: '1', strokeDashoffset: '0'}
+  ], 210);
+}
+function goToScreen(screen, toast = '') {
+  const previous = S.tab;
+  goToScreen.animation?.cancel();
+  S.tab = screen;
+  S.toast = toast;
+  render();
+  const content = el('scr');
+  const heading = content.querySelector('h1');
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+  }
+  if (previous !== screen && screen !== 3) {
+    goToScreen.animation = playMotion(content, [
+      {opacity: 0.96, transform: 'translateY(8px)'},
+      {opacity: 1, transform: 'none'}
+    ], 200);
+  }
+}
 function el(id){return document.getElementById(id)}
 function total(){return MEALS.reduce(function(a,m){return Math.round((a+S.fib[m])*10)/10},0)}
 function upcoming(){return MEALS.filter(function(m){return !S.done[m]})}
@@ -165,19 +251,19 @@ S.fib[meal]+=amt;S.done[meal]=true;S.last={meal:meal,amt:amt};if(habit)S.habitLo
 function fmtTime(t){var p=String(t||'').split(':'),h=+p[0],m=p[1]||'00';if(isNaN(h))return esc(t);return (h%12||12)+':'+m+(h<12?' AM':' PM')}
 function prefSec(t,act,body){return '<div class="card"><div class="row sb"><b>'+t+'</b><button class="chip" data-act="'+act+'" aria-label="Edit '+t.toLowerCase()+'">Edit</button></div>'+body+'</div>'}
 function view(){var h="";
-if(S.tab==0){h='<h1>Quick check-in</h1><p class="sub">Browse by category and tap the staples you eat often. Review how often you eat each one at the end. This takes about 30 seconds, every two weeks.</p>';
-var mine=staples().filter(function(s){return S.on[s.id]}),n=mine.length;
+if(S.tab==0){h='<h1>Quick check-in</h1><p class="sub">Choose the staples you eat often, then review how many times a week you eat each one. This takes about 30 seconds every two weeks.</p>';
+var mine=selectedStaples(),n=mine.length;
 h+='<div class="cats" role="group" aria-label="Staple categories">'+[{id:'all',name:'All',icon:CAT_ALL}].concat(CATS).map(function(c){return '<button type="button" class="cat'+(S.cat===c.id?' on':'')+'" data-act="cat" data-id="'+c.id+'" aria-pressed="'+(S.cat===c.id)+'">'+catIcon(c.icon)+c.name+'</button>'}).join('')+'</div>';
-h+='<p class="picked" role="status">'+(n?'<b>'+n+' added</b> · <button type="button" class="link" data-act="toMine">Review below</button>':'Tap a staple to add it.')+'</p>';
-function tiles(list){return '<div class="tiles">'+list.map(function(s){var on=!!S.on[s.id],d=swapData(s.id),k=d?Object.keys(d.options).length:0;return '<button type="button" class="tile'+(on?' on':'')+'" data-act="toggleStaple" data-id="'+s.id+'" aria-pressed="'+on+'"><span class="nm">'+s.name+'</span><small>'+(on?'Added':k?k+' swap options':'Your own')+'</small><span class="tick" aria-hidden="true">'+(on?'✓':'+')+'</span></button>'}).join('')+'</div>'}
+function tiles(list){return '<div class="tiles">'+list.map(function(s){var on=!!S.on[s.id],d=swapData(s.id),k=d?Object.keys(d.options).length:0;return '<button type="button" class="tile'+(on?' on':'')+'" data-act="toggleStaple" data-id="'+s.id+'" aria-pressed="'+on+'"><span class="nm">'+s.name+'</span><small>'+(on?'Added':k?k+' swap options':'Your own')+'</small><span class="tick" aria-hidden="true">'+lineIcon(on?CHECK_ICON:'<path d="M6 12h12m-6-6v12"/>')+'</span></button>'}).join('')+'</div>'}
 var cats=S.cat==='all'?CATS.concat(S.customStaples.length?[{id:'custom',name:'Your own'}]:[]):CATS.filter(function(c){return c.id===S.cat});
 cats.forEach(function(c){var list=staples().filter(function(s){return s.cat===c.id});if(S.cat==='all')h+='<h3 class="grp">'+c.name+'</h3>';h+=tiles(list)});
-h+=(showMore?'':'<button class="btn ghost" data-act="more" aria-expanded="false">Can’t find it? Add your own</button>')+(showMore?'<form id="more-form" class="card custom-staple"><label for="staple-name">Staple name</label><input id="staple-name" maxlength="60" required placeholder="e.g. Regular pasta"><label for="staple-freq">Times per week</label><select id="staple-freq">'+[1,2,3,4,5,6,7].map(n=>'<option'+(n===3?' selected':'')+'>'+n+'</option>').join('')+'</select><div class="staple-actions"><button class="btn ghost" type="button" data-act="more">Cancel</button><button class="btn" type="submit">Add staple</button></div></form>':'');
-h+='<h2 class="sec">Your staples</h2><section id="mine" class="card mine" aria-label="Your staples"><div class="mine-head"><span class="mut">How many times a week do you eat each one?</span><span class="count" aria-label="'+n+' selected">'+n+'</span></div>'+
-(n?mine.map(function(s){var f=S.freq[s.id]||3;return '<div class="mine-item"><span class="nm">'+s.name+'</span><div class="step" role="group" aria-label="Times per week for '+s.name+'"><button type="button" data-act="freqStep" data-id="'+s.id+'" data-d="-1" aria-label="Fewer times per week"'+(f<=1?' disabled':'')+'>−</button><output aria-live="polite">'+f+'× / wk</output><button type="button" data-act="freqStep" data-id="'+s.id+'" data-d="1" aria-label="More times per week"'+(f>=7?' disabled':'')+'>+</button></div><button type="button" class="rm" data-act="toggleStaple" data-id="'+s.id+'" aria-label="Remove '+s.name+'">×</button></div>'}).join(''):'<p class="mut" style="margin:8px 0 0">Nothing yet. Tap a staple above to add it.</p>')+'</section>'+
-(n<1?'<div class="toast" style="color:#b3402f">Pick at least one staple.</div>':'')+'<button class="btn" data-act="saveStaples">Save staples</button>'}
-if(S.tab==1){var sel=staples().filter(function(s){return S.on[s.id]});
-h='<h1>Set your swaps</h1><p class="sub">Based on the staples you picked. Adopt a swap to add it to your meal plan.</p>';
+h+='<button class="btn ghost" type="button" data-act="openStaple" aria-haspopup="dialog" aria-controls="staple-dialog">Can’t find it? Add your own</button>';
+h+='<h2 class="sec" id="staples-heading" tabindex="-1">Your staples</h2><section id="mine" class="card mine" aria-labelledby="staples-heading"><div class="mine-head"><span class="mut">How many times a week do you eat each one?</span></div>'+
+(n?mine.map(function(s){var f=S.freq[s.id]||3;return '<div class="mine-item"><span class="nm">'+s.name+'</span><div class="step" role="group" aria-label="Times per week for '+s.name+'"><button type="button" data-act="freqStep" data-id="'+s.id+'" data-d="-1" aria-label="Fewer times per week"'+(f<=1?' disabled':'')+'>−</button><output aria-live="polite">'+f+'× / wk</output><button type="button" data-act="freqStep" data-id="'+s.id+'" data-d="1" aria-label="More times per week"'+(f>=7?' disabled':'')+'>+</button></div><button type="button" class="rm" data-act="removeStaple" data-id="'+s.id+'" aria-label="Remove '+s.name+'">×</button></div>'}).join(''):'<p class="mut" style="margin:8px 0 0">Nothing yet. Tap a staple above to add it.</p>')+'</section>'}
+if(S.tab==1){var sel=selectedStaples();
+h='<h1>Set your swaps</h1><p class="sub'+(S.editing?'':' swap-intro')+'">Add at least one swap to your meal plan to continue.</p>';
+if(!S.editing)h+='<button type="button" class="link edit-staples" data-act="setupStep" data-id="0">Edit staples</button>';
+if(S.swapsNeedReview)h+='<p class="note">A staple was removed from your meal plan. Review your swaps before continuing.</p>';
 if(!sel.length)h+='<div class="note">No staples yet. Pick a few in Check-in.</div>';
 sel.forEach(function(s){var a=S.adopted[s.id],d=swapData(s.id),f=S.freq[s.id]||3,own=!SWAPS[s.id];h+='<div class="card"><div class="mut">You eat '+s.name.toLowerCase()+' about '+f+(f===1?' time':' times')+' a week</div><div id="swap-h-'+s.id+'" style="font-weight:500;margin:8px 0">Swap '+s.name.toLowerCase()+' for</div>';
 if(d){var keys=Object.keys(d.options),cur=choice(s),open=!!openOpts[s.id],shown=open?keys:keys.slice(0,3);if(!shown.includes(cur))shown=shown.concat([cur]);var hidden=keys.length-shown.length;
@@ -191,20 +277,48 @@ h+='<form class="card swap-form" data-id="'+s.id+'"><b>Your own swap</b><p class
 '<label for="sw-fib-'+s.id+'">Fiber in the swap (g per '+(d?d.portion:'serving')+')</label><input id="sw-fib-'+s.id+'" name="fib" type="number" inputmode="decimal" min="0.1" max="100" step="any" required>'+(d?'<p class="mut" style="margin:6px 0 0">Your usual '+s.name.toLowerCase()+' has about '+roundFiber(d.original)+' g.</p>':'')+
 '<div class="staple-actions"><button class="btn ghost" type="button" data-act="swapForm" data-id="">Cancel</button><button class="btn" type="submit">Add swap</button></div></form>'}
 var cur2=d?choice(s):null,listed=cur2&&onShop('swap|'+s.id+'|'+cur2);
-h+='<div class="row">'+(d?'<button class="chip'+(a?' on':'')+'" data-act="adopt" data-id="'+s.id+'">'+(a?'Added to meal plan':'Add to meal plan')+'</button><button class="chip'+(listed?' on':'')+'" data-act="shopSwap" data-id="'+s.id+'" aria-pressed="'+!!listed+'">'+(listed?'On shopping list ✓':'Add to shopping list')+'</button>':'')+'</div></div>'});
+h+='<div class="row">'+(d?'<button class="btn swap-plan" type="button" data-act="adopt" data-id="'+s.id+'" aria-pressed="'+!!a+'" aria-label="'+(a?'Added to meal plan':'Add to meal plan')+'"><span class="swap-plan-labels" aria-hidden="true"><span class="swap-plan-idle">Add to meal plan</span><span class="swap-plan-added">'+lineIcon(CHECK_ICON)+'Added to meal plan</span></span></button><button class="chip'+(listed?' on':'')+'" data-act="shopSwap" data-id="'+s.id+'" aria-pressed="'+!!listed+'">'+(listed?'On shopping list ✓':'Add to shopping list')+'</button>':'')+'</div></div>'});
 var g=sel.filter(function(s){return S.adopted[s.id]});
-h+='<h1 style="font-size:18px;margin-top:14px">Meal plan ('+g.length+')</h1>'+(g.length?g.map(function(s){return '<div class="card row sb"><span>'+esc(choice(s))+'</span><span class="mut">replaces '+s.name.toLowerCase()+'</span></div>'}).join(''):'<p class="mut">Nothing yet.</p>');if(g.length){
+h+='<h2 class="sec">Meal plan ('+g.length+')</h2>'+(g.length?g.map(function(s){return '<div class="card row sb"><span>'+esc(choice(s))+'</span><span class="mut">replaces '+s.name.toLowerCase()+'</span></div>'}).join(''):'<p class="mut">Nothing yet.</p>');if(g.length){
   const estimates = g.map(swapGain);
   const known = estimates.filter(value => value !== null);
   if(known.length)h+='<div class="note"><b>Estimated +'+roundFiber(known.reduce((sum, value) => sum + value, 0))+' g fiber today</b><div class="mut">If you complete each listed swap once today.'+(known.length===g.length?'':' Swaps without an estimate are excluded.')+'</div></div>';
 }
-h+=shopNote()+SWAP_SOURCES+'<button class="btn" data-act="confirmPlan"'+(g.length?'':' disabled')+'>Confirm meal plan</button>'}
-if(S.tab==2){var hb=S.habit;h='<h1>Set your if-then</h1><p class="sub">Pick an anchor you already do. Pair a small addition with that moment.</p>'+
-'<div class="card"><b>WHEN</b> I serve<select data-act="anchor" style="margin-top:6px"><option value="" disabled'+(hb.anchorChosen?'':' selected')+'>Choose a meal</option>'+MEALS.map(function(m){return '<option'+(hb.anchorChosen&&hb.anchor===m?' selected':'')+'>'+m+'</option>'}).join('')+'</select></div>'+
-'<div class="card"><b>THEN</b> I add<select data-act="food" style="margin-top:6px"><option value="" disabled'+(hb.foodChosen?'':' selected')+'>Choose a food</option>'+Object.keys({...S.customFoods,...FOODS}).map(function(f){return '<option'+(hb.foodChosen&&hb.food===f?' selected':'')+'>'+esc(f)+'</option>'}).join('')+ '</select><label for="habit-cups" class="mut" style="display:block;margin-top:12px">Portion (cups, cooked)</label><input id="habit-cups" data-act="habitCups" type="number" inputmode="decimal" min="0.01" step="any" value="'+esc(hb.cups||'')+'"><div id="habit-estimate" class="note" style="margin-top:12px;margin-bottom:0" role="status"'+(hb.foodChosen&&hb.cups>0?'':' hidden')+'><b>Estimated '+habitGain()+' g fiber</b></div>'+(hb.foodChosen?'<div class="row" style="margin-top:12px"><button class="chip'+(onShop('habit|'+hb.food)?' on':'')+'" data-act="shopHabit" aria-pressed="'+onShop('habit|'+hb.food)+'">'+(onShop('habit|'+hb.food)?'On shopping list ✓':'Add to shopping list')+'</button></div>'+shopNote():'')+'<p class="mut"><a href="https://www.dietaryguidelines.gov/sites/default/files/2024-08/Food-Sources-Fiber-Standard-508C.pdf" target="_blank" rel="noopener">USDA/HHS cooked food portions</a></p></div>'+
-'<div class="card row sb"><span>Notifications</span><input type="time" data-act="time" value="'+hb.time+'" style="font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px"></div>'+
-'<div class="toast">'+S.toast+'</div>'}
-if(S.tab==3){h='<div class="lockscreen"><div class="lock-top"><span>Friday</span><div class="lock-time">'+esc(S.habit.time)+'</div><span>Notification preview</span></div><button class="lock-notification" data-act="openToday"><strong>FibreRing <span>now</span></strong><p>'+esc(S.habit.anchor)+'time: add '+habitPortion()+' '+esc(S.habit.food)+'!</p><small>Tap to check in</small></button></div>'}
+h+=shopNote()+'<button class="sources-trigger" type="button" data-act="openSources" aria-haspopup="dialog" aria-controls="sources-dialog">Portion sizes &amp; sources'+lineIcon(INFO_ICON)+'</button>'}
+if (S.tab === 2) {
+  const hb = S.habit;
+  const foodOptions = Object.keys({...S.customFoods, ...FOODS});
+  const onList = hb.foodChosen && onShop('habit|'+hb.food);
+  h = `<h1>Build your habit</h1>
+    <p class="sub">Pair a small addition with a meal you already eat.</p>
+    <div class="card habit-field">
+      <label for="habit-meal"><b>WHEN</b> I serve</label>
+      <select id="habit-meal" data-act="anchor">
+        <option value="" disabled${hb.anchorChosen ? '' : ' selected'}>Choose a meal</option>
+        ${MEALS.map(meal => '<option'+(hb.anchorChosen && hb.anchor === meal ? ' selected' : '')+'>'+meal+'</option>').join('')}
+      </select>
+    </div>
+    <div class="card habit-field">
+      <label for="habit-food"><b>THEN</b> I add</label>
+      <select id="habit-food" data-act="food">
+        <option value="" disabled${hb.foodChosen ? '' : ' selected'}>Choose a food</option>
+        ${foodOptions.map(food => '<option'+(hb.foodChosen && hb.food === food ? ' selected' : '')+'>'+esc(food)+'</option>').join('')}
+      </select>
+      <label for="habit-cups" class="mut habit-portion">Portion (cups, cooked)</label>
+      <input id="habit-cups" data-act="habitCups" type="number" inputmode="decimal" min="0.01" step="any" value="${esc(hb.cups || '')}">
+    </div>
+    <section class="habit-preview" aria-labelledby="habit-preview-title">
+      <h2 id="habit-preview-title">Your plan at a glance</h2>
+      <p id="habit-plan"></p><span id="habit-estimate" hidden>Estimated +<span id="habit-estimate-value"></span> g fiber</span>
+    </section>
+    <div class="card row sb habit-reminder">
+      <label for="habit-time">Reminder time</label>
+      <input id="habit-time" type="time" data-act="time" value="${esc(hb.time)}">
+    </div>
+    ${hb.foodChosen ? '<button class="chip'+(onList ? ' on' : '')+'" data-act="shopHabit" aria-pressed="'+onList+'">'+(onList ? 'On shopping list ✓' : 'Add to shopping list')+'</button>'+shopNote() : ''}
+    <p class="mut"><a class="habit-source" href="https://www.dietaryguidelines.gov/sites/default/files/2024-08/Food-Sources-Fiber-Standard-508C.pdf" target="_blank" rel="noopener">USDA/HHS cooked food portions</a></p>`;
+}
+if(S.tab==3){h='<div class="lockscreen"><div class="lock-top"><span>Friday</span><div class="lock-time">'+esc(S.habit.time)+'</div><h1>Notification preview</h1></div><div class="lock-actions"><button class="lock-notification" data-act="openToday"><strong>FibreRing <span>now</span></strong><p>'+esc(S.habit.anchor)+'time: add '+habitPortion()+' '+esc(S.habit.food)+'!</p><small>Tap to check in</small></button><button class="lock-back" type="button" data-act="back">Back to habit</button></div></div>'}
 if(S.tab==4){
 var amt=habitGain();
 var plan=staples().filter(x=>S.on[x.id]&&S.adopted[x.id]);
@@ -239,33 +353,147 @@ function shoppingView(){var h='<h1>Shopping list</h1><p class="sub">Buy ahead so
   h+='<p class="picked"><b>'+left+' to buy</b>'+(got?' · '+got+' bought':'')+'</p>';
   order.filter(function(g){return groups[g]}).forEach(function(g){h+='<h3 class="grp">'+g+'</h3><div class="card shop">'+groups[g].map(function(p){var it=p[0],v=p[1];return '<div class="shop-item'+(it.bought?' got':'')+'"><label><input type="checkbox" data-act="bought" data-key="'+esc(it.key)+'"'+(it.bought?' checked':'')+'><span><span class="nm">'+v.name+'</span><span class="mut">'+v.qty+'</span></span></label><button type="button" class="rm" data-act="unshop" data-key="'+esc(it.key)+'" aria-label="Remove '+v.name+' from the list">×</button></div>'}).join('')+'</div>'});
   return h+(got?'<button class="btn ghost" data-act="clearBought">Clear bought items ('+got+')</button>':'')}
+function renderSetup() {
+  const steps = el('setup-steps');
+  const footer = el('setup-footer');
+  const summary = el('setup-summary');
+  const inSetup = S.tab < SETUP_LABELS.length;
+  steps.hidden = !inSetup || S.editing;
+  footer.hidden = !inSetup;
+  if (!inSetup) return;
+
+  const selection = selectedStaples();
+  if (!steps.hidden) {
+    steps.style.setProperty('--nav-index', S.tab);
+    const unlocked = lastAvailableSetupStep(selection);
+    const stepKey = `${S.tab}:${unlocked}`;
+    if (steps.dataset.key !== stepKey) {
+      steps.dataset.key = stepKey;
+      steps.innerHTML = '<ol>'+SETUP_LABELS.map((label, index) => {
+        const current = index === S.tab;
+        const available = index <= unlocked;
+        const complete = index < unlocked && !current;
+        const content = '<span class="step-marker" aria-hidden="true">'+(complete ? lineIcon(CHECK_ICON) : index+1)+'</span><span>'+label+'</span>';
+        if (current) return '<li><span class="setup-step current" aria-current="step">'+content+'</span></li>';
+        if (!available) return '<li><span class="setup-step upcoming">'+content+'</span></li>';
+        return '<li><button type="button" class="setup-step'+(complete ? ' complete' : '')+'" data-act="setupStep" data-id="'+index+'"'+(complete ? ' aria-label="'+label+', completed"' : '')+'>'+content+'</button></li>';
+      }).join('')+'</ol>';
+    }
+  }
+
+  summary.hidden = S.tab !== 0;
+  if (!summary.hidden) {
+    const count = selection.length;
+    const value = el('staple-count-value');
+    const label = count === 1 ? 'staple selected' : 'staples selected';
+    if (value.textContent !== String(count)) {
+      const hadCount = value.textContent !== '';
+      value.textContent = count;
+      el('staple-count-label').textContent = label;
+      if (hadCount) animateValue(value);
+    }
+    summary.querySelector('button').hidden = count === 0;
+  }
+
+  const actions = el('setup-actions');
+  const actionKey = `${S.tab}:${S.editing}`;
+  if (actions.dataset.key !== actionKey) {
+    actions.dataset.key = actionKey;
+    const [action, label] = [
+      ['saveStaples', S.editing ? 'Save staples' : 'Continue to swaps'],
+      ['confirmPlan', S.editing ? 'Save swaps' : 'Continue to habit'],
+      ['saveHabit', S.editing ? 'Save habit' : 'Save & preview reminder']
+    ][S.tab];
+    const back = S.tab > 0 || S.editing;
+    actions.innerHTML = (back ? '<button type="button" class="btn ghost setup-back" data-act="back">'+lineIcon(BACK_ICON)+'Back</button>' : '')+
+      '<button type="button" class="btn" id="setup-next" data-act="'+action+'">'+label+'</button>';
+  }
+  if (S.tab === 2) updateHabitPreview();
+  else el('setup-next').disabled = S.tab === 0 ? !selection.length : !hasMealPlan(selection);
+}
+
 function render(){
 try{localStorage.setItem("fibrering-v1",JSON.stringify(S))}catch(e){}
 document.documentElement.dataset.theme="light";
-var sc=el("scr"),top=render.lastTab===S.tab?sc.scrollTop:0;render.lastTab=S.tab;sc.innerHTML=view();
+const sc = el('scr');
+const sameScreen = render.lastTab === S.tab;
+const top = sameScreen ? sc.scrollTop : 0;
+const categoryScroll = sameScreen ? sc.querySelector('.cats')?.scrollLeft : 0;
+const active = sameScreen && sc.contains(document.activeElement) ? document.activeElement : null;
+render.lastTab = S.tab;
+sc.innerHTML = view();
 document.querySelector('.app-header').hidden=S.tab===3;
 document.querySelector('.phone').classList.toggle('is-lockscreen',S.tab===3);
-if(S.tab<3&&!S.editing)sc.insertAdjacentHTML('afterbegin','<div class="setup-steps" aria-label="Step '+(S.tab+1)+' of 3">'+['Check-in','Swaps','Habit'].map((t,i)=>'<div class="'+(i<=S.tab?'complete':'')+'"><span></span></div>').join('')+'</div>');
-el('header-back').hidden=!(S.tab===1||S.tab===2||(S.editing&&S.tab===0));
-
 sc.classList.toggle('notification-screen',S.tab===3);
-
-if(S.tab===2)sc.insertAdjacentHTML('beforeend','<button class="btn" data-act="saveHabit"'+(habitReady()?'':' disabled')+'>Save habit & continue</button>');
+renderSetup();
 if(S.onb===0)sc.classList.add('welcome');else sc.classList.remove('welcome');
 sc.querySelectorAll('.toast').forEach(x=>x.setAttribute('role','status'));
 sc.querySelectorAll('select[data-act]:not([data-act=swapChoice]),input[type=time]').forEach(x=>x.setAttribute('aria-label',({freq:'Times per week',anchor:'Habit meal',food:'Habit food',time:'Reminder time'})[x.dataset.act]||x.dataset.act));
-sc.querySelectorAll('.chip').forEach(x=>{if(['why','meal','adopt'].includes(x.dataset.act))x.setAttribute('aria-pressed',x.classList.contains('on'))});
+sc.querySelectorAll('.chip').forEach(x=>{if(['why','meal'].includes(x.dataset.act))x.setAttribute('aria-pressed',x.classList.contains('on'))});
 sc.scrollTop=top;
-var nv=el('nav');nv.hidden=!S.onboarded||S.editing||S.tab===3;nv.innerHTML=[['Today',4],['Progress',5],['Shopping',7],['Preferences',6]].map(function(t){var k=t[1]===7?S.shop.filter(function(x){return !x.bought}).length:0;return '<button type="button" data-act="tab" data-id="'+t[1]+'"'+(S.tab===t[1]?' class="on" aria-current="page"':'')+(k?' aria-label="Shopping, '+k+' to buy"':'')+'>'+t[0]+(k?' <span class="badge" aria-hidden="true">'+k+'</span>':'')+'</button>'}).join('');
+if (categoryScroll) sc.querySelector('.cats').scrollLeft = categoryScroll;
+if (active?.dataset.act) {
+  const keys = ['act', 'id', 'd', 'opt', 'key'];
+  const next = [...sc.querySelectorAll('[data-act]:enabled')].find(control => keys.every(key => control.dataset[key] === active.dataset[key]));
+  next?.focus({preventScroll: true});
+}
+const nav = el('nav');
+nav.hidden = !S.onboarded || S.editing || S.tab === 3;
+if (nav.hidden) return;
+nav.style.setProperty('--nav-index', PRIMARY_TABS.findIndex(tab => tab.screen === S.tab));
+const itemsToBuy = S.shop.filter(item => !item.bought).length;
+nav.innerHTML = PRIMARY_TABS.map(({label, screen, icon}) => {
+  const count = label === 'Shopping' ? itemsToBuy : 0;
+  return '<button type="button" data-act="tab" data-id="'+screen+'"'+(S.tab === screen ? ' class="on" aria-current="page"' : '')+
+    (count ? ' aria-label="Shopping, '+count+' to buy"' : '')+'><span class="nav-icon">'+lineIcon(icon)+
+    (count ? '<span class="badge" aria-hidden="true">'+count+'</span>' : '')+'</span><span>'+label+'</span></button>';
+}).join('');
 }
 
 document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,id=b.dataset.id;
-if(a=="back"){S.tab=S.editing?6:Math.max(0,S.tab-1);S.editing=false;S.toast="";render();el("scr").scrollTop=0}
-else if(a=="more"){showMore=!showMore;render();if(showMore)el("staple-name").focus()}
+if (a === 'back') {
+  const previous = S.editing ? 6 : Math.max(0, S.tab - 1);
+  if (S.tab === 3) S.onboarded = false;
+  S.editing = false;
+  goToScreen(previous);
+}
+else if (a === 'setupStep' && !S.editing && S.tab < 3 && +id >= 0 && +id <= lastAvailableSetupStep()) {
+  goToScreen(+id);
+}
+else if (a === 'openStaple' && !stapleDialog.open) {
+  stapleForm.reset();
+  stapleName.setCustomValidity('');
+  showAppDialog(stapleDialog, b);
+  if (!matchMedia('(pointer: coarse)').matches) stapleName.focus();
+}
+else if (a === 'openSources') showAppDialog(el('sources-dialog'), b);
+else if (a === 'closeDialog') b.closest('dialog').close();
 else if(a=="cat"){S.cat=id;render()}
-else if(a=="toggleStaple"){var st=staples().find(function(s){return s.id===id});if(!st)return;S.on[id]=!S.on[id];if(S.on[id])S.freq[id]=S.freq[id]||st.freq||3;else clearSwap(id);S.toast="";render()}
+else if (a === 'toggleStaple' || a === 'removeStaple') {
+  const staple = staples().find(item => item.id === id);
+  if (!staple) return;
+  S.on[id] = a === 'toggleStaple' && !S.on[id];
+  if (S.on[id]) {
+    S.freq[id] = S.freq[id] || staple.freq || 3;
+  } else {
+    if (S.adopted[id]) {
+      S.adopted[id] = false;
+      S.planConfirmed = false;
+      S.swapsNeedReview = true;
+    }
+    clearSwap(id);
+  }
+  S.toast = '';
+  render();
+  if (a === 'removeStaple') el('staples-heading').focus({preventScroll: true});
+  else if (S.on[id]) animateCheck(a, id);
+}
 else if(a=="freqStep"){S.freq[id]=Math.max(1,Math.min(7,(S.freq[id]||3)+Number(b.dataset.d)));render()}
-else if(a=="toMine"){el("mine").scrollIntoView({behavior:"smooth",block:"start"})}
+else if (a === 'toMine') {
+  const heading = el('staples-heading');
+  heading.focus({preventScroll: true});
+  heading.scrollIntoView({behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start'});
+}
 else if(a=="moreOpts"){openOpts[id]=!openOpts[id];if(!openOpts[id]&&swapFormFor===id)swapFormFor=null;render()}
 else if(a=="swapForm"){swapFormFor=id||null;render();if(id){var f=document.querySelector('.swap-form input');if(f)f.focus()}}
 else if(a=="shopSwap"){var st=staples().find(function(x){return x.id===id}),o2=st&&swapData(id)?choice(st):null;if(!o2)return;var key='swap|'+id+'|'+o2;if(onShop(key))S.shop=S.shop.filter(function(x){return x.key!==key});else S.shop.push({key:key,kind:'swap',staple:id,opt:o2,freq:S.freq[id]||3,bought:false});render()}
@@ -281,15 +509,39 @@ else if(a=="pickSwap"){var o=b.dataset.opt,sd=swapData(id);if(!sd||!Object.hasOw
 
 else if(a=="undo"){var prev=S.history.pop();if(prev)Object.assign(S,prev);S.toast="Last entry undone.";render()}
 else if(a=="custom"){var inp=el("grams"),v=Number(inp.value);if(!Number.isFinite(v)||v<=0||v>100){inp.setCustomValidity("Enter an amount between 0.1 and 100 grams.");inp.reportValidity();return}log(S.meal,Math.round(v*10)/10,"Fiber added to "+S.meal.toLowerCase()+".")}
-else if(a=="tab"){S.editing=false;S.tab=+id;S.toast="";render();el("scr").scrollTop=0}
-else if(a=="saveStaples"){if(staples().some(function(s){return S.on[s.id]})){if(S.editing){staples().forEach(function(s){if(!S.on[s.id]&&S.adopted[s.id]){S.adopted[s.id]=false;clearSwap(s.id)}});S.editing=false;S.tab=6;S.toast="Staples updated."}else{S.tab=1;S.toast=""}render()}}
-else if(a=="confirmPlan" && staples().some(s=>S.on[s.id]&&S.adopted[s.id])){S.planConfirmed=true;if(S.editing){S.editing=false;S.tab=6;S.toast="Swaps updated."}else S.tab=2;render()}
-else if(a=="adopt"){S.planConfirmed=false;S.adopted[id]=!S.adopted[id];S.declined[id]=false;if(!S.adopted[id])clearSwap(id);render()}
+else if (a === 'tab') {
+  S.editing = false;
+  goToScreen(+id);
+}
+else if (a === 'saveStaples' && selectedStaples().length) {
+  if (S.editing) {
+    S.editing = false;
+    goToScreen(6, 'Staples updated.'+(S.swapsNeedReview ? ' Review your swaps to update your meal plan.' : ''));
+  } else {
+    S.staplesReviewed = true;
+    goToScreen(1);
+  }
+}
+else if (a === 'confirmPlan' && hasMealPlan()) {
+  S.planConfirmed = true;
+  S.swapsNeedReview = false;
+  const editing = S.editing;
+  S.editing = false;
+  goToScreen(editing ? 6 : 2, editing ? 'Swaps updated.' : '');
+}
+else if (a === 'adopt') {
+  S.planConfirmed = false;
+  S.adopted[id] = !S.adopted[id];
+  S.declined[id] = false;
+  if (!S.adopted[id]) clearSwap(id);
+  render();
+  if (S.adopted[id]) animateCheck(a, id);
+}
 else if(a=="hide"){S.planConfirmed=false;S.declined[id]=!S.declined[id];S.adopted[id]=false;render()}
-else if(a=="openToday"){S.tab=4;render()}
-else if(a=="editStaples"||a=="editSwaps"||a=="editHabit"){S.editing=true;S.toast="";S.tab=a=="editStaples"?0:a=="editSwaps"?1:2;render();el("scr").scrollTop=0}
-else if(a=="viewProgress"){S.tab=5;render()}
-else if(a=="saveHabit" && habitReady()){
+else if (a === 'openToday') goToScreen(4);
+else if(a=="editStaples"||a=="editSwaps"||a=="editHabit"){S.editing=true;goToScreen(a=="editStaples"?0:a=="editSwaps"?1:2)}
+else if (a === 'viewProgress') goToScreen(5);
+else if (a === 'saveHabit' && habitReady() && (S.editing || lastAvailableSetupStep() === 2)) {
   if (S.habitEntry && (S.habitEntry.meal !== S.habit.anchor || (S.habitAnswer === 'yes' && S.habitEntry.amount !== habitGain()))) {
     const {meal, amount} = S.habitEntry;
     S.fib[meal] = roundFiber(Math.max(0, S.fib[meal] - amount));
@@ -299,7 +551,14 @@ else if(a=="saveHabit" && habitReady()){
     S.habitLogged = false;
     S.last = S.swapEntry ? {meal:S.swapEntry.meal, amt:S.swapEntry.amount} : null;
   }
-  if(S.editing){S.editing=false;S.tab=6;S.toast="Habit updated."}else{S.onboarded=true;S.tab=3;S.toast="Habit saved. Reminder preview: "+S.habit.time+"."}render()}
+  if (S.editing) {
+    S.editing = false;
+    goToScreen(6, 'Habit updated.');
+  } else {
+    S.onboarded = true;
+    goToScreen(3);
+  }
+}
 else if(a=="yes"){answerHabit("yes")}
 else if(a=="skip"){answerHabit("skip")}
 else if(a=="meal"){S.meal=id;render()}
@@ -317,7 +576,6 @@ else if(a=="reset"){
   };
   openOpts = {};
   swapFormFor = null;
-  showMore = false;
   render.lastTab = undefined;
   render();
   el("scr").scrollTop = 0;
@@ -325,13 +583,15 @@ else if(a=="reset"){
 
 document.addEventListener("input",function(e){var t=e.target,a=t.dataset.act;if(a=="ready"){S.ready=+t.value;el("rv").textContent=t.value}else if(a=="conf"){S.conf=+t.value;el("cv").textContent=t.value}});
 document.addEventListener("change",function(e){var t=e.target,a=t.dataset.act;if(a=="ready"||a=="conf"){render();return}if(!a)return;
-if(a=="habitCups")return;
+if(a=="habitCups"){announceHabitChange(true);return}
 if(a=="completeSwap"){recordSwap(t.dataset.id,t.checked);return}
 if(a=="bought"){var it=S.shop.find(function(x){return x.key===t.dataset.key});if(it)it.bought=t.checked;render();return}
 if(a=="swapChoice"){clearSwap(t.dataset.id);S.planConfirmed=false;S.swapChoices[t.dataset.id]=t.value;S.declined[t.dataset.id]=false}
 else if(a=="stp"){S.on[t.dataset.id]=t.checked;if(!t.checked)clearSwap(t.dataset.id)}else if(a=="freq"){S.freq[t.dataset.id]=+t.value;render();return}
 else if(a=="anchor"){S.habit.anchor=t.value;S.habit.anchorChosen=!!t.value}else if(a=="food"){S.habit.food=t.value;S.habit.foodChosen=!!t.value}else if(a=="time"){S.habit.time=t.value}
-S.toast="";render()});
+S.toast="";render();
+if (a === 'anchor' || a === 'food') announceHabitChange(a === 'food');
+});
 render();
 
 
@@ -349,7 +609,45 @@ if(base){var cs=S.customStaples.find(function(x){return x.id===id});if(cs)cs.bas
 (S.customSwaps[id]=S.customSwaps[id]||{})[name]=g;clearSwap(id);S.planConfirmed=false;S.swapChoices[id]=name;S.declined[id]=false;openOpts[id]=true;swapFormFor=null;render()});
 document.addEventListener('input',function(e){if(e.target.closest('.swap-form'))e.target.setCustomValidity('')});
 function customStapleBase(id){var cs=S.customStaples.find(function(x){return x.id===id});return cs?cs.base:0}
-document.addEventListener('submit',function(e){if(e.target.id!=='more-form')return;e.preventDefault();var input=el('staple-name'),name=input.value.trim();if(!name){input.setCustomValidity('Enter a staple name.');input.reportValidity();return}var existing=staples().find(x=>x.name.toLowerCase()===esc(name).toLowerCase());var id=existing?existing.id:'custom-'+Date.now();if(!existing)S.customStaples.push({id:id,name:name});S.on[id]=true;S.freq[id]=Number(el('staple-freq').value);showMore=false;render()});
+stapleName.addEventListener('input', () => stapleName.setCustomValidity(''));
+stapleForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = stapleName.value.trim();
+  if (!name) {
+    stapleName.setCustomValidity('Enter a staple name.');
+    stapleName.reportValidity();
+    return;
+  }
+
+  const existing = staples().find(staple => staple.name.toLowerCase() === esc(name).toLowerCase());
+  const id = existing ? existing.id : 'custom-'+Date.now();
+  if (!existing) S.customStaples.push({id, name});
+  S.on[id] = true;
+  S.freq[id] = Number(el('staple-freq').value);
+  stapleDialog.close();
+  render();
+});
+
+function showAppDialog(dialog, trigger) {
+  if (dialog.open) return;
+  trigger.focus({preventScroll: true});
+  dialog.showModal();
+}
+function isDialogBackdrop(event) {
+  if (event.target !== event.currentTarget) return false;
+  const {top, right, bottom, left} = event.currentTarget.getBoundingClientRect();
+  return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+}
+document.querySelectorAll('.app-dialog').forEach(dialog => {
+  let pressedBackdrop = false;
+  dialog.addEventListener('pointerdown', event => {
+    pressedBackdrop = isDialogBackdrop(event);
+  });
+  dialog.addEventListener('click', event => {
+    if (pressedBackdrop && isDialogBackdrop(event)) dialog.close();
+    pressedBackdrop = false;
+  });
+});
 
 function keepInputVisible(){
 var viewport=window.visualViewport;
@@ -370,10 +668,7 @@ document.addEventListener('input', event => {
   if (event.target.id !== 'habit-cups') return;
   const cups = event.target.valueAsNumber;
   S.habit.cups = event.target.validity.valid && Number.isFinite(cups) ? cups : 0;
-  const estimate = el('habit-estimate');
-  estimate.hidden = !S.habit.foodChosen || S.habit.cups <= 0;
-  estimate.querySelector('b').textContent = 'Estimated ' + habitGain() + ' g fiber';
-  document.querySelector('[data-act="saveHabit"]').disabled = !habitReady();
+  updateHabitPreview();
   try { localStorage.setItem("fibrering-v1", JSON.stringify(S)); } catch(e) {}
 });
 
@@ -412,7 +707,7 @@ if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey
 if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
 var target=e.target;
 if(target instanceof Element && target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="slider"],[role="combobox"],[role="textbox"]'))return;
-if(!S.onboarded||S.editing)return;var order=[4,5,7,6],next=order[Math.max(0,Math.min(order.length-1,order.indexOf(S.tab)+(e.key==='ArrowRight'?1:-1)))];
+if(!S.onboarded||S.editing||S.tab===3)return;var order=PRIMARY_TABS.map(tab=>tab.screen),next=order[Math.max(0,Math.min(order.length-1,order.indexOf(S.tab)+(e.key==='ArrowRight'?1:-1)))];
 if(next===S.tab)return;
-e.preventDefault();S.tab=next;S.toast='';render();el('scr').scrollTop=0;
+e.preventDefault();goToScreen(next);
 });
