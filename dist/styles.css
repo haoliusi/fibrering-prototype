@@ -1,11 +1,41 @@
-:root{--bg:#e8ebdf;--card:#fafaf4;--ink:#243e31;--mut:#6b786b;--line:#e0e4d8;--leaf:#355a40;--leaf-bg:#e8eedf;--grain:#be9145;--grain-bg:#f4ecd8;--track:#e7e9dc;color-scheme:light;font-synthesis:none}
+:root{
+  --bg:#e8ebdf;
+  --canvas:var(--card);
+  --card:#fafaf4;
+  --on-leaf:var(--card);
+  --chrome:var(--canvas);
+  --ink:#243e31;
+  --mut:#6b786b;
+  --line:#e0e4d8;
+  --chrome-line:var(--line);
+  --control-line:#788673;
+  --leaf:#355a40;
+  --leaf-bg:#e8eedf;
+  --focus:var(--leaf);
+  --grain:#be9145;
+  --grain-bg:#f4ecd8;
+  --track:#e7e9dc;
+  --space-2:.5rem;
+  --space-3:.75rem;
+  --space-4:1rem;
+  --space-5:1.25rem;
+  --space-6:1.5rem;
+  --size-title:clamp(2rem,9vw,2.375rem);
+  --size-section:1.375rem;
+  --size-body:.9375rem;
+  --size-detail:.875rem;
+  --radius-card:1rem;
+  --motion-arrive:cubic-bezier(.25,.8,.25,1);
+  color-scheme:light;
+  font-synthesis:none;
+}
 
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.55 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:clamp(50px,8vw,140px);padding:32px 5vw}button,input,select{font:inherit}button,select{color:var(--ink)}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default;opacity:.45}button,select,input{transition:background .2s,box-shadow .2s}button:hover:not(:disabled){filter:brightness(.96)}:focus-visible{outline:3px solid var(--grain);outline-offset:4px}a{color:inherit;text-decoration:none}.intro{width:430px;align-self:stretch;max-height:900px;display:flex;flex-direction:column;justify-content:space-between;padding:26px 0 12px}.wordmark,.small-brand{display:flex;align-items:center;gap:10px;font:500 25px 'Fraunces',Georgia,serif}.version{font:500 9px 'DM Sans',sans-serif;letter-spacing:1.5px;margin-left:13px;padding:5px 8px;border:1px solid #bdc8b2;border-radius:5px}.brand-ring{width:26px;height:26px;border:5px solid var(--grain);border-right-color:var(--track);border-radius:50%;transform:rotate(-30deg);display:inline-block;flex-shrink:0}.intro-main{padding-top:50px}.eyebrow{font-size:10px;letter-spacing:2.3px;font-weight:600}.intro h2{font:400 clamp(54px,5.8vw,78px)/1.06 'Fraunces',Georgia,serif;letter-spacing:-3px;margin:23px 0}.intro p{font-size:17px;line-height:1.7;color:var(--mut)}.botanical{width:300px;margin:5px 0 -10px 65px}.botanical svg{width:100%}.intro-footer{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);border-top:1px solid #cbd3c2;padding-top:17px}.phone{width:414px;flex-shrink:0;height:min(850px,calc(100dvh - 64px));min-height:590px;background:var(--card);border:1px solid var(--line);border-radius:34px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px #243e3112,0 3px 8px #243e3106}.app-header{height:78px;padding:24px 26px 17px;display:flex;align-items:center;justify-content:space-between}.small-brand{font-size:20px}.small-brand .brand-ring{width:22px;height:22px;border-width:4px}.theme{border:1px solid var(--line);border-radius:50%;height:32px;width:32px;background:transparent;font-size:20px;display:grid;place-content:center}.scr{flex:1;min-height:0;overflow-y:auto;padding:12px 25px 24px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.scr>h1{font-size:32px;letter-spacing:-1px;margin-top:6px}h1{font:400 28px/1.15 'Fraunces',Georgia,serif;margin:0 0 12px}.sub{color:var(--mut);font-size:13px;line-height:1.65;margin:0 0 23px}.card{border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px;background:var(--card)}.row{display:flex;align-items:center;gap:10px}.sb{justify-content:space-between}.mut{color:var(--mut);font-size:12px;line-height:1.6}b{font-weight:600}.btn{width:100%;padding:14px 16px;border-radius:12px;border:0;background:var(--leaf);color:var(--card);font-weight:600;cursor:pointer;margin-top:9px;font-size:13px;min-height:48px}.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}.chip{border:1px solid var(--line);background:transparent;border-radius:9px;padding:9px 12px;cursor:pointer;font-size:12px;min-height:39px}.chip.on{background:var(--leaf-bg);border-color:var(--leaf);color:var(--ink)}select,input[type=time],input[type=number]{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--ink);width:100%;min-height:42px}label.stp{display:flex;align-items:center;gap:11px;cursor:pointer;font-weight:500}input[type=checkbox]{width:20px;height:20px;accent-color:var(--leaf)}input[type=range]{height:32px;accent-color:var(--leaf)}.nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding:8px 12px 2px;gap:2px}.nav button{flex:1;border:0;background:transparent;padding:8px 0;font-size:9px;color:var(--mut);cursor:pointer;display:flex;align-items:center;flex-direction:column;gap:5px;border-radius:12px}.nav svg{width:20px;height:20px}.nav button.on{color:var(--leaf);font-weight:700;background:var(--leaf-bg)}.ring{display:block;margin:14px auto 22px;width:220px;height:220px}.note{background:var(--grain-bg);border-radius:13px;padding:14px 16px;margin:0 0 14px;font-size:13px;line-height:1.65}.notif{background:var(--leaf-bg);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:13px}.notif>.row{margin-bottom:8px}.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.toast{min-height:10px;color:var(--leaf);font-size:12px;margin:10px 0}.toast:empty{margin:3px 0}.app-footer{font-size:8px;letter-spacing:1.6px;text-align:center;padding:12px 0 14px;color:var(--mut)}.app-footer span{padding:0 8px;color:var(--grain)}.welcome>div:first-child{margin:8px 0 22px!important}.welcome>div:nth-child(2){display:none}.welcome h1{font-size:38px;letter-spacing:-1.3px;padding-top:14px;max-width:300px}.welcome h1:before{content:'A FRESH START';display:block;font:600 9px 'DM Sans',sans-serif;letter-spacing:2px;color:var(--leaf);margin-bottom:20px}.welcome .sub{font-size:14px;margin-bottom:26px}.welcome .card{border:0;background:var(--leaf-bg);padding:16px 17px 16px 53px;position:relative;font-size:13px}.welcome .card:before{position:absolute;left:16px;top:18px;font:400 22px 'Fraunces',serif;color:var(--leaf);content:'01'}.welcome .card:nth-of-type(4):before{content:'02'}.welcome .card:nth-of-type(5):before{content:'03'}.welcome .card .mut{margin-top:4px}.welcome .btn{margin-top:14px}.custom-add{margin-top:18px}.custom-add label{font-size:13px;font-weight:600}.custom-add p{margin:4px 0 12px}.custom-add input{min-width:0;flex:1}.custom-add .chip{flex-shrink:0;padding-inline:20px}
-@media(min-width:1400px){body{gap:150px}}@media(max-width:850px){.intro{display:none}body{padding:22px;min-height:100dvh}.phone{height:calc(100dvh - 44px);max-height:900px}}@media(max-width:480px){body{display:block;padding:0;background:var(--card)}.phone{width:100%;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none}.app-header{padding-top:max(20px,env(safe-area-inset-top));height:74px}.app-footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}.scr{padding-inline:23px}.welcome h1{font-size:38px}.nav button{min-height:56px}.welcome .card{padding-block:14px}.welcome .sub{margin-bottom:20px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.55 'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:clamp(50px,8vw,140px);padding:32px 5vw}button,input,select{font:inherit}button,select{color:var(--ink)}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default;opacity:.45}button,select,input{transition:background .2s,box-shadow .2s}button:hover:not(:disabled){filter:brightness(.96)}:focus-visible{outline:3px solid var(--grain);outline-offset:4px}a{color:inherit;text-decoration:none}.intro{width:430px;align-self:stretch;max-height:900px;display:flex;flex-direction:column;justify-content:space-between;padding:26px 0 12px}.wordmark{display:flex;align-items:center;gap:10px;font:500 25px 'Fraunces',Georgia,serif}.version{font:500 9px 'DM Sans',sans-serif;letter-spacing:1.5px;margin-left:13px;padding:5px 8px;border:1px solid #bdc8b2;border-radius:5px}.intro-main{padding-top:50px}.eyebrow{font-size:10px;letter-spacing:2.3px;font-weight:600}.intro h2{font:400 clamp(54px,5.8vw,78px)/1.06 'Fraunces',Georgia,serif;letter-spacing:-3px;margin:23px 0}.intro p{font-size:17px;line-height:1.7;color:var(--mut)}.botanical{width:300px;margin:5px 0 -10px 65px}.botanical svg{width:100%}.intro-footer{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);border-top:1px solid #cbd3c2;padding-top:17px}.phone{width:414px;flex-shrink:0;height:min(850px,calc(100dvh - 64px));min-height:590px;background:var(--card);border:1px solid var(--line);border-radius:34px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px #243e3112,0 3px 8px #243e3106}.theme{border:1px solid var(--line);border-radius:50%;height:32px;width:32px;background:transparent;font-size:20px;display:grid;place-content:center}.scr{flex:1;min-height:0;overflow-y:auto;padding:12px 25px 24px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.scr>h1{font-size:32px;letter-spacing:-1px;margin-top:6px}h1{font:400 28px/1.15 'Fraunces',Georgia,serif;margin:0 0 12px}.sub{color:var(--mut);font-size:13px;line-height:1.65;margin:0 0 23px}.card{border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px;background:var(--card)}.row{display:flex;align-items:center;gap:10px}.sb{justify-content:space-between}.mut{color:var(--mut);font-size:12px;line-height:1.6}b{font-weight:600}.btn{width:100%;padding:14px 16px;border-radius:12px;border:0;background:var(--leaf);color:var(--on-leaf);font-weight:600;cursor:pointer;margin-top:9px;font-size:13px;min-height:48px}.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}.chip{border:1px solid var(--line);background:transparent;border-radius:9px;padding:9px 12px;cursor:pointer;font-size:12px;min-height:39px}.chip.on{background:var(--leaf-bg);border-color:var(--leaf);color:var(--ink)}select,input[type=time],input[type=number]{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--ink);width:100%;min-height:42px}label.stp{display:flex;align-items:center;gap:11px;cursor:pointer;font-weight:500}input[type=checkbox]{width:20px;height:20px;accent-color:var(--leaf)}input[type=range]{height:32px;accent-color:var(--leaf)}.nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding:8px 12px 2px;gap:2px}.nav button{flex:1;border:0;background:transparent;padding:8px 0;font-size:9px;color:var(--mut);cursor:pointer;display:flex;align-items:center;flex-direction:column;gap:5px;border-radius:12px}.nav svg{width:20px;height:20px}.nav button.on{color:var(--leaf);font-weight:700;background:var(--leaf-bg)}.ring{display:block;margin:14px auto 22px;width:220px;height:220px}.note{background:var(--grain-bg);border-radius:13px;padding:14px 16px;margin:0 0 14px;font-size:13px;line-height:1.65}.notif{background:var(--leaf-bg);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:13px}.notif>.row{margin-bottom:8px}.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.toast{min-height:10px;color:var(--leaf);font-size:12px;margin:10px 0}.toast:empty{margin:3px 0}.app-footer{font-size:8px;letter-spacing:1.6px;text-align:center;padding:12px 0 14px;color:var(--mut)}.app-footer span{padding:0 8px;color:var(--grain)}.welcome>div:first-child{margin:8px 0 22px!important}.welcome>div:nth-child(2){display:none}.welcome h1{font-size:38px;letter-spacing:-1.3px;padding-top:14px;max-width:300px}.welcome h1:before{content:'A FRESH START';display:block;font:600 9px 'DM Sans',sans-serif;letter-spacing:2px;color:var(--leaf);margin-bottom:20px}.welcome .sub{font-size:14px;margin-bottom:26px}.welcome .card{border:0;background:var(--leaf-bg);padding:16px 17px 16px 53px;position:relative;font-size:13px}.welcome .card:before{position:absolute;left:16px;top:18px;font:400 22px 'Fraunces',serif;color:var(--leaf);content:'01'}.welcome .card:nth-of-type(4):before{content:'02'}.welcome .card:nth-of-type(5):before{content:'03'}.welcome .card .mut{margin-top:4px}.welcome .btn{margin-top:14px}.custom-add{margin-top:18px}.custom-add label{font-size:13px;font-weight:600}.custom-add p{margin:4px 0 12px}.custom-add input{min-width:0;flex:1}.custom-add .chip{flex-shrink:0;padding-inline:20px}
+@media(min-width:1400px){body{gap:150px}}@media(max-width:850px){.intro{display:none}body{padding:22px;min-height:100dvh}.phone{height:calc(100dvh - 44px);max-height:900px}}@media(max-width:480px){body{display:block;padding:0;background:var(--card)}.phone{width:100%;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none}.app-footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}.scr{padding-inline:23px}.welcome h1{font-size:38px}.nav button{min-height:56px}.welcome .card{padding-block:14px}.welcome .sub{margin-bottom:20px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* Desktop device preview; natural responsive app on phones. */
-html,body{background:#000}body{display:flex;min-height:100dvh;padding:18px;gap:0;align-items:center;justify-content:center;overflow:auto}.phone{width:402px;height:min(874px,calc(100dvh - 44px));min-height:0;max-height:none;flex-shrink:0;border:7px solid #111;box-sizing:content-box;border-radius:48px;box-shadow:0 0 0 2px #686868,0 0 0 4px #292929;position:relative}.device-status{height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font:600 14px system-ui;position:relative}.island{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:100px;height:28px;background:#000;border-radius:30px}.app-header{height:65px;flex-shrink:0;padding:12px 25px 15px}.app-footer{flex-shrink:0;padding-bottom:22px}.phone:after{content:'';position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:9px;background:var(--ink);pointer-events:none}.scr{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px}.nav{flex-shrink:0}.nav button{min-height:56px}.custom-staple{margin-top:14px}.custom-staple label{display:block;margin:12px 0 6px}.custom-staple input{width:100%;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:16px}.custom-staple select{font-size:16px}
-@media(max-width:600px),(pointer:coarse) and (max-width:1000px){html,body{background:var(--card)}body{display:block;padding:0;min-height:100dvh;overflow:auto}.phone{width:100%;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none;box-sizing:border-box}.device-status,.phone:after{display:none}.app-header{padding-top:max(12px,env(safe-area-inset-top));height:calc(65px + env(safe-area-inset-top))}.app-footer{display:none}.nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}.scr{padding-inline:20px}.scr input,.scr select{font-size:16px}.row{flex-wrap:wrap}}
+html,body{background:#000}body{display:flex;min-height:100dvh;padding:18px;gap:0;align-items:center;justify-content:center;overflow:auto}.phone{width:402px;height:min(874px,calc(100dvh - 44px));min-height:0;max-height:none;flex-shrink:0;border:7px solid #111;box-sizing:content-box;border-radius:48px;box-shadow:0 0 0 2px #686868,0 0 0 4px #292929;position:relative}.device-status{height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font:600 14px system-ui;position:relative}.island{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:100px;height:28px;background:#000;border-radius:30px}.app-footer{flex-shrink:0;padding-bottom:22px}.phone:after{content:'';position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:9px;background:var(--ink);pointer-events:none}.scr{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px}.nav{flex-shrink:0}.nav button{min-height:56px}
+@media(max-width:600px),(pointer:coarse) and (max-width:1000px){html,body{background:var(--card)}body{display:block;padding:0;min-height:100dvh;overflow:auto}.phone{width:100%;height:100dvh;min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none;box-sizing:border-box}.device-status,.phone:after{display:none}.app-footer{display:none}.nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}.scr{padding-inline:20px}.scr input,.scr select{font-size:16px}.row{flex-wrap:wrap}}
 
 .nav-drawer{flex-shrink:0;padding-bottom:18px;background:var(--card)}.nav-toggle{display:block;margin:0 auto;width:44px;height:28px;border:0;background:transparent;color:var(--ink);font-size:24px;line-height:1}.nav[hidden]{display:none!important}.nav-drawer .nav{padding-top:2px;border-top:0}.scr{padding-bottom:16px}
 @media(max-width:600px),(pointer:coarse) and (max-width:1000px){.nav-drawer{padding-bottom:max(4px,env(safe-area-inset-bottom))}.nav-toggle{height:36px}.nav-drawer .nav{padding-bottom:4px}}
@@ -17,46 +47,1006 @@ html,body{background:#000}body{display:flex;min-height:100dvh;padding:18px;gap:0
 .device-stage .phone{position:absolute;top:0;left:0;width:402px;height:874px;min-height:0;max-height:none;transform:scale(var(--phone-scale,1));transform-origin:top left}
 @media(max-width:600px),(pointer:coarse) and (max-width:1000px){.device-stage{display:contents}.device-stage .phone{position:relative;top:auto;left:auto;width:100%;height:var(--visible-height,100dvh);transform:none}}
 
-.notification-screen{padding:0!important;display:flex;background:#142638}.lockscreen{position:relative;flex:1;min-height:480px;overflow:hidden;color:white;background:radial-gradient(ellipse at 85% 65%,#ecad7180,transparent 48%),radial-gradient(ellipse at 5% 100%,#d4795a,transparent 60%),linear-gradient(145deg,#112435,#315c78 48%,#849d9d);display:flex;flex-direction:column;justify-content:space-between;padding:35px 20px 25px}.lock-top{text-align:center}.lock-time{font:500 76px/1.2 'DM Sans',sans-serif;letter-spacing:-4px}.lock-notification{text-align:left;width:100%;border:1px solid #ffffff50;background:#ffffffd9;color:#1d302b;padding:17px;border-radius:23px;backdrop-filter:blur(18px);animation:notification-rise .8s ease-out both}.lock-notification strong{display:flex;justify-content:space-between}.lock-notification strong span{font-size:11px;font-weight:400}.lock-notification p{margin:9px 0;font-size:14px}.lock-notification small{color:#53675e}@keyframes notification-rise{from{transform:translateY(150%);opacity:0}to{transform:translateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){.lock-notification{animation:none}}.chip.on{box-shadow:0 0 0 1px var(--leaf)}
+.notification-screen{padding:0!important;display:flex;background:#142638}.lockscreen{position:relative;flex:1;min-height:480px;overflow:hidden;color:white;background:radial-gradient(ellipse at 85% 65%,#ecad7180,transparent 48%),radial-gradient(ellipse at 5% 100%,#d4795a,transparent 60%),linear-gradient(145deg,#112435,#315c78 48%,#849d9d);display:flex;flex-direction:column;justify-content:space-between;padding:35px 20px 25px}.lock-top{text-align:center}.lock-time{font:500 76px/1.2 'DM Sans',sans-serif;letter-spacing:-4px}.lock-notification{text-align:left;width:100%;border:1px solid #ffffff50;background:#ffffffd9;color:#1d302b;padding:17px;border-radius:23px;backdrop-filter:blur(18px);animation:notification-rise 240ms var(--motion-arrive) both}.lock-notification strong{display:flex;justify-content:space-between}.lock-notification strong span{font-size:11px;font-weight:400}.lock-notification p{margin:9px 0;font-size:14px}.lock-notification small{color:#53675e}@keyframes notification-rise{from{transform:translateY(12px);opacity:.94}to{transform:translateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){.lock-notification{animation:none}}.chip.on{box-shadow:0 0 0 1px var(--leaf)}
 
-.app-header{justify-content:center}.small-brand{font-size:24px}.app-header[hidden]{display:none!important}.setup-steps{display:flex;gap:10px;margin:8px 0 24px}.setup-steps>div{flex:1;color:var(--mut)}.setup-steps span{display:block;height:5px;border-radius:4px;background:var(--track);margin-bottom:6px}.setup-steps .complete span{background:var(--leaf)}.setup-steps small{font-size:12px}.back{background:none;border:0;color:var(--ink);font-size:16px;padding:10px 0;margin-bottom:8px}.phone{font-size:17px}.mut,.sub{font-size:15px}.chip{font-size:15px;padding:11px 14px}.btn{font-size:16px}.scr>h1{font-size:34px}.card{padding:17px}.scr{padding-bottom:28px}.is-lockscreen .device-status{background:#112435;color:white}.is-lockscreen:after{background:white}.lockscreen{min-height:0}.lock-notification p{font-size:16px}.toast{font-size:14px}
+.phone{background:var(--canvas);font-size:1rem}
+.launch-screen{flex:1;display:grid;place-items:center;background:var(--canvas)}
+.launch-screen[hidden],.launch-screen:not([hidden])~.scr{display:none}
+.launch-brand{display:flex;align-items:center;gap:10px;color:var(--ink);font:500 2rem/1.1 'Fraunces',Georgia,serif;letter-spacing:-.035em}
+.launch-ring{width:32px;height:32px;border-radius:50%;background:conic-gradient(from 35deg,var(--grain) 0 24deg,transparent 24deg 36deg,var(--leaf) 36deg 350deg,transparent 350deg);mask:radial-gradient(closest-side,transparent 66%,#000 69%)}
 
-.app-header{position:relative}.header-back{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;background:transparent;border:0;border-radius:50%;color:var(--mut)}.header-back[hidden]{display:none}.header-back:hover{background:var(--leaf-bg);color:var(--ink)}
-.phone .nav{display:flex;gap:0;padding:0 0 22px;border-top:1px solid var(--line);background:var(--card);flex-shrink:0}.phone .nav button{position:relative;flex:1;min-height:54px;padding:0 4px;border:0;border-radius:0;background:transparent;color:var(--mut);font-size:14px;font-weight:500;display:block;text-align:center}.phone .nav button.on{background:transparent;color:var(--ink);font-weight:700}.phone .nav button.on::before{content:'';position:absolute;top:-1px;left:0;right:0;height:3px;background:var(--grain)}.phone .nav button:focus-visible{outline-offset:-3px}@media(max-width:600px),(pointer:coarse) and (max-width:1000px){.phone .nav{padding-bottom:env(safe-area-inset-bottom,0px)}}
+
+
+
+.device-status{background:var(--chrome)}
+
+
+.scr{padding:var(--space-6) var(--content-gutter) var(--space-6)}
+.scr>h1{margin:0 0 var(--space-4);font-size:var(--size-title);font-weight:500;line-height:1.08;letter-spacing:-.025em;font-optical-sizing:auto}
+.scr>h1:has(+ .sub){margin-bottom:var(--space-2)}
+.sub{font-size:var(--size-body);line-height:1.55;max-width:42ch;margin-bottom:var(--space-5)}
+.mut{font-size:var(--size-detail);line-height:1.5}
+.card{border:1px solid var(--line);padding:var(--space-4);margin-bottom:var(--space-4);border-radius:var(--radius-card)}
+.card-title{margin:0;font-size:1rem;line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+.chip{font-size:var(--size-detail);padding:var(--space-2) var(--space-3);min-height:44px}
+.btn{font-size:var(--size-body);border-radius:999px}
+.btn:not(.ghost){color:var(--on-leaf)}
+.scr :is(select,input[type=time],input[type=number],input:not([type])){border-color:var(--control-line)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+::selection{color:var(--ink);background:var(--leaf-bg)}
+.is-lockscreen .device-status{background:#112435;color:white}
+.is-lockscreen::after{background:white}
+.lockscreen{min-height:0}
+.lock-notification p{font-size:1rem}
+.toast{font-size:var(--size-detail)}
+.toast:empty{display:none}
+
 
 /* Check-in: your staples, category chips and browse tiles. */
-.mine{padding:15px 17px}.mine-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}.count{background:var(--leaf);color:var(--card);border-radius:999px;min-width:24px;padding:1px 8px;font-size:13px;font-weight:600;text-align:center}
-.mine-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.mine-head+.mine-item{border-top:0}.mine-item .nm{flex:1;min-width:0;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+#review-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#review-dialog header{padding:20px 20px 8px}
+#review-title{margin-bottom:6px}
+#review-description{margin:0}
+#review-foods{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px}
+#review-dialog footer{padding:8px 20px 12px;display:grid;justify-items:center}
+#review-dialog footer .link{padding-inline:12px}
+#review-dialog .mine-item{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 8px}
+.mine-item .step{grid-column:1;grid-row:2;justify-self:start;background:var(--canvas)}
+.mine-item .rm{grid-column:2;grid-row:1 / 3;align-self:center}
+
+.mine-item{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) 0}.mine-item .nm{flex:1;min-width:0;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
 .step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;flex-shrink:0}.step button{width:36px;height:36px;border:0;background:transparent;font-size:18px;border-radius:9px;line-height:1}.step output{min-width:58px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
 .rm{width:36px;height:36px;flex-shrink:0;border:0;background:transparent;color:var(--mut);border-radius:50%;font-size:22px;line-height:1}.rm:hover{background:var(--leaf-bg);color:var(--ink)}
-.sec{font:400 22px/1.2 'Fraunces',Georgia,serif;margin:22px 0 12px}
-.cats{display:flex;gap:8px;overflow-x:auto;margin:0 -25px 6px;padding:2px 25px 8px;scrollbar-width:none;scroll-padding-inline:25px}.cats::-webkit-scrollbar{display:none}
-.cat{flex-shrink:0;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 15px 8px 12px;font-size:14px;font-weight:500;min-height:42px;white-space:nowrap}.cat svg{width:18px;height:18px;flex-shrink:0}.cat.on{background:var(--leaf);border-color:var(--leaf);color:var(--card)}
-.grp{font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:84px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;font-size:15px;font-weight:500;line-height:1.3}.tile .nm{padding-right:26px}.tile small{color:var(--mut);font-size:13px;font-weight:400}
-.tile .tick{position:absolute;top:11px;right:11px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--mut)}
-.tile.on{background:var(--leaf-bg);border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf)}.tile.on .tick{background:var(--leaf);border-color:var(--leaf);color:var(--card)}.tile.on small{color:var(--leaf);font-weight:600}
+.mine-item .step button,.mine-item .rm{width:44px;height:44px}
+.sec{font:500 var(--size-section)/1.2 'Fraunces',Georgia,serif;letter-spacing:-.02em;margin:var(--space-6) 0 var(--space-3)}
+.cats{display:flex;gap:var(--space-2);overflow-x:auto;margin:0 calc(-1 * var(--content-gutter)) 0;padding:4px var(--content-gutter);scrollbar-width:none;scroll-padding-inline:var(--content-gutter)}.cats::-webkit-scrollbar{display:none}
+.cat{flex-shrink:0;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 15px 8px 12px;font-size:var(--size-detail);font-weight:600;min-height:44px;white-space:nowrap}.cat svg{width:18px;height:18px;flex-shrink:0}.cat.on{background:var(--leaf);border-color:var(--leaf);color:var(--on-leaf)}
+.grp{font-size:1.0625rem;font-weight:700;line-height:1.35;color:var(--ink);margin:var(--space-6) 0 var(--space-3)}
 
-/* Swaps: tappable option cards. */
-.opts{display:grid;gap:8px;margin:4px 0 10px}
-.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px}
-.opt .rad{position:relative;width:20px;height:20px;flex-shrink:0;border-radius:50%;border:1.5px solid #c3cbb9}.opt.on .rad{border-color:var(--leaf)}.opt.on .rad::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--leaf)}
-.opt .nm{flex:1;min-width:0;font-size:15px;font-weight:500;line-height:1.3}.opt .nm small{display:block;margin-top:2px;color:var(--mut);font-size:12.5px;font-weight:400}
-.gain{flex-shrink:0;background:var(--grain-bg);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
-.opt.on{background:var(--leaf-bg);border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf)}
-@media(max-width:600px),(pointer:coarse) and (max-width:1000px){.cats{margin-inline:-20px;padding-inline:20px}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin:var(--space-2) 0 0}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-2);min-height:84px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:var(--space-3);font-size:var(--size-body);font-weight:600;line-height:1.3}.tile .nm{padding-right:26px;overflow-wrap:anywhere}.tile small{color:var(--mut);font-size:.8125rem;font-weight:400}
+.tile .tick{position:absolute;top:11px;right:11px;width:24px;height:24px;border-radius:50%;border:1px solid var(--control-line);display:grid;place-items:center;color:var(--mut)}
+.tile.on{background:var(--leaf-bg);border-color:var(--leaf)}.tile.on .tick{background:var(--leaf);border-color:var(--leaf);color:var(--on-leaf)}.tile.on small{color:var(--leaf);font-weight:600}
+.tiles+.btn{margin-top:var(--space-5)}
+
+/* Swaps: grouped choices and card-level actions. */
+.swap-context{margin:4px 0 var(--space-3)}
+.opts{display:grid;margin:0 0 4px}
+.opt{display:flex;align-items:center;gap:var(--space-2);width:100%;min-height:48px;text-align:left;border:0;background:transparent;border-radius:9px;padding:var(--space-2)}
+.opt .rad{position:relative;width:18px;height:18px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--control-line)}.opt.on .rad{border-color:var(--leaf)}.opt.on .rad::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--leaf)}
+.opt .nm{flex:1;min-width:0;font-size:var(--size-body);font-weight:600;line-height:1.35;overflow-wrap:anywhere}.opt .nm small{display:block;margin-top:3px;color:var(--mut);font-size:.8125rem;font-weight:400}
+.gain{flex-shrink:0;background:var(--grain-bg);border-radius:999px;padding:2px 8px;font-size:.8125rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.opt.on{background:var(--leaf-bg)}
+.swap-detail{margin:0 0 var(--space-3)}
+.swap-actions{padding-top:var(--space-2)}
+.swap-plan{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:44px;margin:0;padding:9px 12px;font-size:14px}
+.btn.swap-plan[aria-pressed="true"]{background:var(--leaf-bg);color:var(--leaf)}
+.swap-plan-labels{display:grid;justify-items:center}
+.swap-plan-labels>span{grid-area:1/1;display:flex;align-items:center;gap:6px}
+.swap-plan[aria-pressed="true"] .swap-plan-idle,.swap-plan[aria-pressed="false"] .swap-plan-added{visibility:hidden}
+.swap-plan svg{width:16px;height:16px;flex-shrink:0}
 @media(max-width:360px){.tiles{grid-template-columns:1fr}}
 
 /* Check-in progress line, text buttons, swap extras and shopping list. */
 .picked{margin:4px 0 6px;font-size:14px;color:var(--mut)}.picked b{color:var(--ink)}
-.link{border:0;background:none;padding:6px 0;color:var(--leaf);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.link{border:0;background:none;padding:6px 0;color:var(--leaf);font-weight:600;font-size:var(--size-detail);text-decoration:underline;text-underline-offset:3px;min-height:44px}
 .more-opts{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-2px 0 6px}
-.swap-form{margin:4px 0 12px;background:var(--leaf-bg);border-color:transparent}.swap-form label{display:block;margin:12px 0 6px;font-size:14px}.swap-form input{width:100%;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.swap-form{margin:var(--space-3) 0;padding:var(--space-3) 0}.swap-form label{display:block;margin:12px 0 6px;font-size:var(--size-detail)}.swap-form input{width:100%;min-height:44px;padding:10px;border:1px solid var(--control-line);border-radius:9px;background:var(--card);color:var(--ink)}
 .card .row .chip+.chip{margin-left:0}.card>.row{flex-wrap:wrap}
 .shop-note{margin:10px 0 4px}
-.shop{padding:4px 15px}.shop-item{display:flex;align-items:center;gap:8px;padding:11px 0;border-top:1px solid var(--line)}.shop-item:first-child{border-top:0}
+.shop{padding:4px 15px}.shop-item{display:flex;align-items:center;gap:8px;padding:12px 0}
 .shop-item label{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;cursor:pointer}.shop-item input{margin-top:2px;flex-shrink:0}.shop-item .nm{display:block;font-weight:500;line-height:1.3;overflow-wrap:anywhere}.shop-item .mut{display:block;font-size:13px;line-height:1.45;margin-top:2px}
 .shop-item.got .nm{text-decoration:line-through;color:var(--mut)}
-.badge{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--grain);color:#fff;font-size:12px;font-weight:700;line-height:20px;vertical-align:1px}
-.opt-row{display:flex;align-items:center;gap:4px}.opt-row .opt{flex:1;min-width:0}
+.opt-row{display:flex;align-items:center;gap:4px;padding:3px 0}.opt-row .opt{flex:1;min-width:0}
+
+
+/* Inline summaries and settings share the same row structure. */
+.divided-list{padding-block:4px}
+.data-row{padding:var(--space-3) 0;overflow-wrap:anywhere}
+
+.data-row.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:var(--space-2)}
+.data-row.row>:last-child{text-align:end}
+.data-row :is(.mut,b){font-variant-numeric:tabular-nums}
+.settings-heading{margin-bottom:var(--space-2)}
+.settings-heading .chip{color:var(--leaf);font-weight:600;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
+.settings-card>.data-row:last-child{padding-bottom:0}
+.settings-card{border:0;background:transparent;padding:0;margin-bottom:var(--space-6)}
+.settings-heading .card-title{font-size:1.125rem}
+.settings-card .data-row{padding-block:4px}
+.settings-card:has(.overview-habit-actions){background:var(--card);padding:var(--space-3) var(--space-4);border-radius:var(--radius-card)}
+.overview-sections .settings-heading{margin-bottom:4px}
+.overview-sections .data-row:not(:last-child){padding-block:var(--space-2)}
+.overview-estimate b{color:var(--leaf)}
+.overview-habit-actions{padding-top:var(--space-3)}
+.today-card .mut{margin:var(--space-2) 0}
+.today-card .mut:empty{margin:0}
+.today-card label.today-swap{min-height:48px;margin-top:var(--space-2);padding:var(--space-2) 0 0}
+.today-swap input{flex-shrink:0;margin:0}
+.today-total{background:var(--card)}
+.today-total b{font:500 var(--size-section)/1.2 'Fraunces',Georgia,serif;font-variant-numeric:tabular-nums}
+.ring{width:min(12.25rem,100%);height:auto;margin:var(--space-4) auto var(--space-5);font-variant-numeric:tabular-nums}
+
+/* Shared setup and primary navigation. */
+.phone{--content-gutter:25px;--bottom-inset:22px;--nav-muted:var(--mut)}
+.setup-steps,.setup-footer,.phone .nav{flex-shrink:0;background:var(--chrome)}
+.setup-steps[hidden],.setup-footer[hidden],.setup-summary[hidden]{display:none}
+.setup-steps,.phone .nav{position:relative}
+.setup-steps::before,.phone .nav::before{
+  content:'';position:absolute;pointer-events:none;inset-block-start:var(--nav-top);inset-inline-start:var(--nav-inset);
+  width:calc((100% - 2 * var(--nav-inset) - (var(--nav-columns) - 1) * var(--nav-gap)) / var(--nav-columns));
+  height:var(--nav-item-height);border-radius:11px;background:var(--leaf-bg);
+  transform:translateX(calc(var(--nav-index,0) * (100% + var(--nav-gap))));
+  transition:transform 240ms var(--motion-arrive);
+}
+.setup-steps{
+  --nav-columns:3;--nav-gap:5px;--nav-inset:var(--content-gutter);--nav-top:8px;--nav-item-height:52px;
+  padding:var(--nav-top) var(--nav-inset) 4px;
+}
+.setup-steps ol{position:relative;display:grid;grid-template-columns:repeat(var(--nav-columns),minmax(0,1fr));gap:var(--nav-gap);margin:0;padding:0;list-style:none}
+.setup-step{width:100%;min-height:var(--nav-item-height);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;border:0;border-radius:11px;background:transparent;color:var(--leaf);font-size:.8125rem;font-weight:600;line-height:1.25;white-space:nowrap}
+.setup-step.current{color:var(--ink);font-weight:700}
+.setup-step.upcoming{color:var(--nav-muted);font-weight:500}
+.step-marker{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border:1px solid var(--line);border-radius:50%;font-size:11px;line-height:1}
+.current .step-marker{border-color:var(--leaf);background:var(--leaf);color:var(--on-leaf)}
+.complete .step-marker{border-color:transparent;background:var(--leaf-bg)}
+.step-marker svg,.tile .tick svg{width:14px;height:14px}
+.setup-steps button:focus-visible,.setup-footer button:focus-visible,.phone .nav button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+
+.setup-footer,.phone .nav{border-top:1px solid var(--chrome-line)}
+.setup-footer{padding:10px var(--content-gutter) var(--bottom-inset)}
+.setup-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;color:var(--leaf);font-size:14px;font-weight:600}
+#staple-count-value{display:inline-block;font-variant-numeric:tabular-nums}
+.setup-actions{display:flex;gap:8px}
+.setup-actions .btn{width:auto;flex:1;margin:0;padding:10px 12px;font-size:14px;transition:none}
+.setup-actions .setup-back{display:flex;align-items:center;justify-content:center;gap:3px;flex:0 0 84px}
+.setup-back svg{width:16px;height:16px}
+.setup-actions .btn:disabled{background:var(--track);color:var(--nav-muted);opacity:1}
+.swap-intro{margin-bottom:2px}
+.edit-staples{min-height:44px;margin:0 0 9px}
+.scr :is(h1,h2)[tabindex="-1"]:focus{outline:none}
+
+.phone .nav{
+  --nav-columns:4;--nav-gap:4px;--nav-inset:12px;--nav-top:8px;--nav-item-height:54px;
+  display:grid;grid-template-columns:repeat(var(--nav-columns),minmax(0,1fr));gap:var(--nav-gap);padding:var(--nav-top) var(--nav-inset) var(--bottom-inset);
+}
+.phone .nav button{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:var(--nav-item-height);padding:6px 1px;border-radius:11px;color:var(--nav-muted);font-size:.75rem;font-weight:500;line-height:1.2}
+.phone .nav button.on{background:transparent;color:var(--leaf);font-weight:700}
+.nav-icon{position:relative;display:grid;place-items:center;width:22px;height:22px}
+.nav-icon svg{width:20px;height:20px}
+.nav-icon .badge{position:absolute;top:-3px;left:calc(100% - 1px);display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--grain-bg);color:var(--ink);font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.habit-field{border:0;background:transparent;padding:0;margin-bottom:var(--space-6)}
+.habit-field label{display:block;margin-bottom:8px}
+.habit-field select,.habit-field input{min-height:48px;padding-inline:14px}
+.habit-field .habit-portion{margin-top:12px}
+.reminder-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--leaf-bg);color:var(--leaf);margin-bottom:var(--space-3)}
+.reminder-icon svg{width:22px;height:22px}
+#reminder-title{margin-bottom:var(--space-2)}
+#reminder-description{margin:0 0 var(--space-5)}
+#habit-time{background:var(--canvas);min-height:48px}
+#reminder-back{display:block;margin:4px auto 0}
+.lock-top h1{margin:0;font:400 17px/1.5 'DM Sans',sans-serif}
+.lock-actions{display:grid;gap:8px}
+.lock-back{justify-self:center;min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:#112435b3;color:white;font-size:14px;font-weight:600}
+
+.app-dialog{
+  position:fixed;
+  inset:0;
+  width:clamp(260px,calc(370px * var(--phone-scale,1)),350px);
+  max-width:calc(100vw - 32px);
+  max-height:calc(var(--visible-height,100dvh) - 28px);
+  margin:auto;
+  padding:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:0;
+  border-radius:16px;
+  background:var(--card);
+  color:var(--ink);
+  box-shadow:0 14px 32px rgb(22 33 26 / 24%);
+  opacity:0;
+  transform:translateY(10px);
+  transition:opacity 130ms var(--motion-arrive),transform 130ms var(--motion-arrive);
+  transition:opacity 130ms var(--motion-arrive),transform 130ms var(--motion-arrive),display 130ms allow-discrete,overlay 130ms allow-discrete;
+}
+.app-dialog[open]{opacity:1;transform:none;transition-duration:195ms}
+.app-dialog::backdrop{
+  background:rgb(16 19 17 / 48%);
+  opacity:0;
+  transition:opacity 130ms ease-out;
+  transition:opacity 130ms ease-out,display 130ms allow-discrete,overlay 130ms allow-discrete;
+}
+.app-dialog[open]::backdrop{opacity:1;transition-duration:175ms}
+@starting-style{
+  .app-dialog[open]{opacity:.88;transform:translateY(10px)}
+  .app-dialog[open]::backdrop{opacity:0}
+}
+.app-dialog form,.sources-content{padding:22px}
+.app-dialog h2{margin:0 0 var(--space-5);font:500 1.625rem/1.16 'Fraunces',Georgia,serif;letter-spacing:-.02em}
+.app-dialog h2:focus{outline:none}
+.app-dialog label{display:block;margin:0 0 5px;font-size:14px;font-weight:600}
+.app-dialog input,.app-dialog select{
+  width:100%;min-height:44px;margin:0 0 14px;padding:9px 10px;
+  border:1px solid var(--control-line);border-radius:9px;background:var(--card);color:var(--ink);font-size:1rem;
+}
+.app-dialog input::placeholder{color:var(--mut)}
+.app-dialog :is(input,select,button,a):focus-visible,.sources-trigger:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.app-dialog .btn{font-size:14px}
+.sources-trigger{
+  display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-left:-6px;padding:0 6px;
+  border:0;border-radius:8px;background:transparent;color:var(--leaf);font-size:14px;font-weight:600;white-space:nowrap;
+}
+.sources-trigger:hover{background:var(--leaf-bg)}
+.sources-trigger svg{width:18px;height:18px;flex-shrink:0}
+.sources-content h2{margin-bottom:8px;text-wrap:balance}
+.sources-content p{margin:0}
+.sources-list{margin:12px 0 8px;padding:0;list-style:none}
+
+.sources-list a{
+  display:flex;align-items:center;min-height:44px;padding:6px 0;
+  color:var(--leaf);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;
+}
+.sources-content .btn{margin-top:4px}
+
+@media(max-width:600px),(pointer:coarse) and (max-width:1000px){
+  .phone{padding-top:env(safe-area-inset-top);--content-gutter:20px;--bottom-inset:max(10px,env(safe-area-inset-bottom))}
+  .app-dialog{width:min(350px,calc(100vw - 32px));inset-block-end:max(0px,calc(100% - var(--visible-height,100dvh)))}
+}
+@media(max-width:360px){
+  .phone{--content-gutter:16px}
+  .setup-step{font-size:.75rem}
+  .phone .nav{--nav-inset:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .setup-steps::before,.phone .nav::before,.app-dialog,.app-dialog::backdrop{transition:none}
+}
+
+/* ==========================================================================
+   Light refresh (Headspace-inspired): white page, one soft surface for grouped
+   content, forest green #355A40 reserved for primary actions and selection.
+   Grouping comes from spacing and fills, not divider lines.
+   Fonts and icons are unchanged from the original.
+   ========================================================================== */
+:root{
+  --canvas:#ffffff;            /* page */
+  --card:#ffffff;              /* dialogs, inputs */
+  --surface:#f3f6f3;           /* grouped content: cards, tiles, rows */
+  --surface-2:#e8ede8;         /* hover / pressed on surface */
+  --ink:#1f2a22;               /* 14.9:1 on white */
+  --mut:#56635a;               /* 6.3:1 on white, 5.8:1 on surface */
+  --line:#dbe2dc;              /* only around form controls */
+  --control-line:#859287;      /* 3.3:1 on white: input & radio outlines */
+  --leaf:#355a40;              /* brand: primary action + selection */
+  --leaf-strong:#2a4833;
+  --leaf-bg:#e3eee5;           /* selected fill */
+  --on-leaf:#ffffff;
+  --sprout:#8db596;            /* light green, decorative only */
+  --grain:var(--sprout);
+  --grain-bg:#fbede5;          /* soft peach: notes only */
+  --track:#e3eee5;
+  --focus:#355a40;
+  --chrome:var(--canvas);
+  --chrome-line:transparent;
+  --radius-card:20px;
+}
+@media(max-width:600px),(pointer:coarse) and (max-width:1000px){html,body{background:var(--canvas)}}
+.phone{background:var(--canvas)}
+.phone:after{background:var(--ink)}
+.sub{color:var(--mut);margin-bottom:var(--space-6)}
+.grp{margin:28px 0 12px}
+
+/* Focus: one clear 3px ring everywhere, visible on white, surface and green. */
+:focus-visible,.app-dialog :is(input,select,button,a):focus-visible,.sources-trigger:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn:not(.ghost):focus-visible{outline-offset:3px}
+
+/* Buttons: one solid green pill per screen; secondary actions are soft fills. */
+.btn{min-height:52px;border-radius:999px}
+.btn:not(.ghost){background:var(--leaf);color:var(--on-leaf)}
+
+.ghost{background:var(--surface);border:0;color:var(--ink)}
+
+.card .ghost,.app-dialog .ghost{background:var(--canvas);box-shadow:inset 0 0 0 1.5px var(--line)}
+.setup-actions .btn:disabled,.btn:disabled{background:var(--surface-2);color:var(--mut);opacity:1}
+.link{color:var(--leaf)}
+.chip{border:1.5px solid var(--line);background:var(--canvas);border-radius:999px;padding-inline:14px}
+.chip.on{background:var(--leaf-bg);border-color:var(--leaf);color:var(--leaf-strong);box-shadow:none}
+.card .chip:not(.on){background:var(--canvas)}
+
+/* Cards: borderless soft surface; the page itself stays white. */
+.card{border:0;background:var(--surface);border-radius:var(--radius-card);padding:18px;margin-bottom:12px}
+.card.habit-field{background:transparent;padding:0;margin-bottom:28px}
+.note{background:var(--grain-bg);color:var(--ink);border-radius:16px;padding:14px 16px}
+
+/* Form controls */
+select,input[type=time],input[type=number],.scr input:not([type]),.app-dialog input,.app-dialog select,.swap-form input{
+  background:var(--canvas);border:1.5px solid var(--control-line);border-radius:14px;color:var(--ink);min-height:52px;padding-inline:14px}
+.habit-field label{margin-bottom:10px}
+.habit-field label b{color:var(--leaf);margin-right:4px}
+.habit-field .habit-portion{color:var(--mut)}
+
+/* Check-in: category pills and food tiles */
+.cats{gap:8px}
+.cat{border:0;background:var(--surface);color:var(--ink)}
+
+.cat.on{background:var(--leaf);color:var(--on-leaf)}
+.tiles{gap:10px}
+.tile{border:2px solid transparent;background:var(--surface);border-radius:18px;min-height:92px;padding:14px;transition:background .18s,border-color .18s}
+
+.tile small{color:var(--mut)}
+.tile .tick{top:12px;right:12px;width:26px;height:26px;border:1.5px solid var(--control-line);background:var(--canvas);color:var(--mut)}
+.tile.on{background:var(--leaf-bg);border-color:var(--leaf)}
+.tile.on .tick{background:var(--leaf);border-color:var(--leaf);color:var(--on-leaf)}
+.tile.on small{color:var(--leaf-strong)}
+
+/* Your staples dialog: each food is one soft row, no lines between. */
+#review-foods{display:grid;gap:8px;padding-bottom:8px}
+.mine-item{background:var(--surface);border-radius:16px;padding:10px 6px 10px 14px}
+.mine-item .step{background:var(--canvas);border:1.5px solid var(--line);border-radius:999px}
+
+/* Swaps */
+.swap-card{padding:18px 14px 16px}
+.swap-card>.card-title,.swap-card>.swap-context,.swap-card>.swap-detail{padding-inline:4px}
+.opts{gap:4px}
+.opt{border-radius:14px;padding:10px;min-height:52px}
+
+.opt .rad{width:20px;height:20px;border:2px solid var(--control-line);background:var(--canvas)}
+.opt.on{background:var(--canvas);box-shadow:inset 0 0 0 2px var(--leaf)}
+.opt.on .rad{border-color:var(--leaf)}
+.opt.on .rad::after{inset:3px;background:var(--leaf)}
+.gain{background:var(--canvas);color:var(--leaf-strong);padding:3px 9px}
+.opt.on .gain{background:var(--leaf-bg)}
+.swap-actions{gap:8px;padding-inline:4px}
+.btn.swap-plan{min-height:44px;padding:9px 16px}
+.btn.swap-plan[aria-pressed="true"]{background:var(--leaf-bg);color:var(--leaf-strong);box-shadow:inset 0 0 0 1.5px var(--leaf)}
+.sources-trigger{color:var(--leaf)}
+.sources-trigger:hover{background:var(--surface)}
+
+/* Overview / Preferences: heading + soft group, the Edit action sits on the heading line. */
+.settings-card,.settings-card:has(.overview-habit-actions){background:var(--surface);border-radius:var(--radius-card);padding:16px 18px 18px;margin-bottom:12px}
+.settings-heading{margin-bottom:6px}
+.settings-heading .chip{border:0;color:var(--leaf);min-height:44px;margin-right:-10px}
+
+.data-row{padding:6px 0}
+.overview-sections .data-row:not(:last-child){padding-block:6px}
+.overview-estimate{margin-top:6px}
+.overview-estimate b{color:var(--leaf-strong)}
+
+/* Today / Progress */
+.today-total{background:var(--leaf-bg)}
+.today-total b{color:var(--leaf-strong)}
+.today-card label.today-swap{padding-top:10px}
+.divided-list{padding:6px 18px}
+
+/* Shopping */
+.shop{padding:4px 16px}
+.shop-item{padding:10px 0}
+
+/* Setup step pill (top) and tab bar pill (bottom) share one shape language:
+   a soft track with a white "you are here" pill that slides. */
+.phone .nav::before{background:var(--canvas);border-radius:999px;box-shadow:0 1px 2px rgb(31 42 34 / 10%),0 2px 8px rgb(31 42 34 / 6%);z-index:0}
+.phone .nav button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+
+.setup-footer{position:relative;border-top:0;background:var(--canvas);padding-top:8px}
+.setup-footer::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:24px;background:linear-gradient(rgb(255 255 255 / 0),var(--canvas));pointer-events:none}
+.setup-summary{color:var(--leaf-strong)}
+.setup-actions{gap:10px}
+.setup-actions .btn{min-height:52px}
+.setup-footer button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+.phone .nav{--nav-inset:6px;--nav-top:6px;--nav-item-height:54px;--nav-gap:2px;
+  margin:4px 16px var(--bottom-inset);padding:6px;border-top:0;background:var(--surface);border-radius:30px}
+.phone .nav button{flex-direction:column;gap:3px;border-radius:999px;color:var(--mut)}
+.phone .nav button.on{color:var(--leaf-strong)}
+.nav-icon .badge{background:var(--leaf);color:var(--on-leaf);box-shadow:0 0 0 2px var(--surface)}
+
+/* Dialogs */
+.app-dialog{border-radius:24px;background:var(--card)}
+.app-dialog::backdrop{background:rgb(20 30 24 / 40%)}
+.reminder-icon{background:var(--leaf-bg);color:var(--leaf)}
+.toast{color:var(--leaf-strong)}
+
+/* Splash */
+.launch-ring{background:conic-gradient(from 35deg,var(--sprout) 0 24deg,transparent 24deg 36deg,var(--leaf) 36deg 350deg,transparent 350deg)}
+.launch-brand{color:var(--leaf)}
+
+.tile:hover,.tile.on:hover,.cat:hover,.opt:hover,.chip:hover{filter:none}
+.scr>h1+.card{margin-top:16px}
+/* Answer chips: a check mark, not just a tint, marks the chosen answer. */
+.chip.on:is([data-act="yes"],[data-act="skip"])::before{content:"✓" / "";margin-right:6px}
+
+/* Scene illustrations: original, flat, friendly food characters.
+   They bring warmth (peach, sky, lilac) so green is not the only color. */
+.scene{display:block;width:100%;height:auto;margin:0 0 20px;border-radius:24px}
+.scene .float{animation:scene-float 4.5s ease-in-out infinite alternate}
+.scene .float.slow{animation-duration:6s;animation-delay:-2s}
+@keyframes scene-float{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.scene .float{animation:none}}
+
+/* iPhone 16 Pro–style device preview (402×874 pt): 54 pt status bar,
+   126×37 pt Dynamic Island 11 pt from the top, 55 pt screen corners. */
+.phone{border-radius:62px}
+.device-status{height:54px;padding:0;display:grid;grid-template-columns:1fr 126px 1fr;align-items:center}
+.phone:not(.is-lockscreen) .device-status{color:#000}
+.ds-time{justify-self:center;padding:3px 0 0 14px;font:600 17px/22px -apple-system,'SF Pro Text',system-ui,sans-serif;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.ds-icons{justify-self:center;display:flex;align-items:center;gap:6px;padding:3px 14px 0 0}
+.ds-icons svg{display:block;flex-shrink:0}
+.island{top:11px;width:126px;height:37px;border-radius:20px}
+.phone:after{width:134px;bottom:8px;border-radius:100px;background:#000}
+.is-lockscreen.phone:after{background:#fff}
+
+/* Your staples page (setup step 2 of 4) */
+.staples-list{display:grid;gap:8px}
+.staples-list .mine-item{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px 8px;padding:12px 6px 12px 16px}
+.staples-list .mine-item .nm{grid-column:1}
+.keep-choosing{display:block;margin:12px auto 0}
+
+/* Setup progress bar keeps its original style; it now has four steps. */
+.setup-steps{--nav-columns:4}
+.ds-time{grid-column:1;grid-row:1}.ds-icons{grid-column:3;grid-row:1}
+
+/* ==========================================================================
+   Color rebalance: less green.
+   Green #355A40 now appears only where it means "brand / act / selected":
+   the primary button, selection outlines and check marks, and links.
+   Everything else is neutral, with two warm/cool accents:
+   coral-peach = fiber you add, sky = calm info.
+   ========================================================================== */
+:root{
+  --ink:#1e2226;               /* 16:1 on white */
+  --mut:#5c6168;               /* 6.2:1 on white, 5.7:1 on surface */
+  --surface:#f4f4f5;           /* neutral cards, tiles, tracks */
+  --surface-2:#e9e9eb;
+  --line:#e2e3e5;
+  --control-line:#8b9097;      /* 3.2:1 on white */
+  --leaf-bg:#ffffff;           /* selected = white + green outline, no green fill */
+  --coral:#dd6a4a;             /* progress ring, illustrations (3.4:1 on white) */
+  --coral-strong:#a84426;      /* coral text: 6:1 on white, 5.3:1 on peach */
+  --peach-bg:#ffeee6;
+  --sky-bg:#eaf3fb;
+  --grain-bg:var(--sky-bg);    /* notes */
+  --track:#f1e7e2;
+}
+::selection{background:var(--peach-bg)}
+
+/* Selection: white surface, green outline, green check — color is never alone. */
+.tile.on{background:var(--canvas);border-color:var(--leaf);box-shadow:0 2px 10px rgb(30 34 38 / 6%)}
+.tile.on small{color:var(--leaf)}
+.opt.on .gain{background:var(--peach-bg)}
+.chip.on{background:var(--canvas);border-color:var(--leaf);color:var(--ink)}
+.btn.swap-plan[aria-pressed="true"]{background:var(--canvas);color:var(--leaf)}
+
+/* Filters: dark neutral pill for the active one, like a segmented filter. */
+.cat.on{background:var(--ink);color:#fff}
+
+/* Fiber numbers read warm. */
+.gain{background:var(--peach-bg);color:var(--coral-strong)}
+.overview-estimate b{color:var(--coral-strong)}
+.today-total{background:var(--peach-bg)}
+.today-total b{color:var(--coral-strong)}
+.habit-field label b{color:var(--coral-strong)}
+.nav-icon .badge{background:#b84b2c;color:#fff}
+.reminder-icon{background:var(--sky-bg);color:var(--ink)}
+
+/* Neutral chrome: steps and tab bar use ink, not green. */
+.setup-summary,.toast{color:var(--ink)}
+.phone .nav button.on{color:var(--ink)}
+.phone .nav button.on .nav-icon{color:var(--leaf)}
+.settings-heading .chip{color:var(--ink)}
+
+/* ==========================================================================
+   Two-tone green (from the reference): deep brand green #355A40 + fresh lime,
+   on white and a cool green-gray. No coral / orange-red anywhere.
+   ========================================================================== */
+:root{
+  --ink:#1c2724;               /* 15.4:1 on white */
+  --mut:#5d6b68;               /* 5.6:1 on white, 5.0:1 on surface */
+  --surface:#f1f4f3;           /* cool green-gray cards */
+  --surface-2:#e5ebe9;
+  --line:#dfe6e3;
+  --control-line:#87938f;      /* 3.2:1 on white */
+  --forest-deep:#24402d;
+  --lime:#c6e89e;              /* highlight fill; forest text on it 5.7:1 */
+  --lime-soft:#edf6e1;         /* selected fill */
+  --mint:#e8f0ee;              /* calm info */
+  --leaf-bg:var(--lime-soft);
+  --coral:var(--leaf);         /* progress ring stroke */
+  --coral-strong:var(--forest-deep);
+  --peach-bg:var(--lime);
+  --sky-bg:var(--mint);
+  --grain-bg:var(--mint);
+  --track:var(--lime-soft);
+}
+::selection{background:var(--lime)}
+
+/* Selected: lime-soft fill, forest outline, forest check. */
+.tile.on{background:var(--lime-soft);border-color:var(--leaf);box-shadow:none}
+.tile.on small{color:var(--leaf)}
+.opt.on{background:var(--canvas)}
+.chip.on{background:var(--lime-soft);border-color:var(--leaf);color:var(--forest-deep)}
+.btn.swap-plan[aria-pressed="true"]{background:var(--lime);color:var(--forest-deep);box-shadow:none}
+
+/* Active filter: deep green pill, like the reference's dark action blocks. */
+.cat.on{background:var(--leaf);color:#fff}
+
+/* Fiber numbers: lime pills with deep green text. */
+.gain,.opt.on .gain{background:var(--lime);color:var(--forest-deep)}
+.overview-estimate b,.habit-field label b{color:var(--leaf)}
+.nav-icon .badge{background:var(--lime);color:var(--forest-deep)}
+.reminder-icon{background:var(--lime-soft);color:var(--leaf)}
+
+/* Today's total as a solid brand block: white label, lime number. */
+.today-total{background:var(--leaf);color:#fff}
+.today-total b{color:var(--lime)}
+
+/* Interaction states. Hover only on devices that really hover, so a tap
+   never leaves a "stuck" dark button behind on the next screen. */
+.btn{transition:background-color .15s,box-shadow .15s,transform .12s}
+.setup-actions .btn{transition:background-color .15s,transform .12s}
+button:hover:not(:disabled){filter:none}
+@media(hover:hover){
+  .btn:not(.ghost):not([aria-pressed="true"]):hover:not(:disabled){background:var(--forest-deep)}
+  .btn.swap-plan[aria-pressed="true"]:hover{background:#b6de86}
+  .ghost:hover:not(:disabled){background:var(--surface-2)}
+  .cat:not(.on):hover,.tile:not(.on):hover,.opt:not(.on):hover,.settings-heading .chip:hover{background:var(--surface-2)}
+}
+/* Pressed: darker and a slight press-in, so a tap is felt as well as seen. */
+.btn:not(.ghost):not([aria-pressed="true"]):active:not(:disabled){background:var(--forest-deep);transform:scale(.98)}
+.ghost:active:not(:disabled){background:var(--surface-2);transform:scale(.98)}
+/* Focus: a white gap then a deep-green ring, visible on white and on the button itself. */
+.btn:focus-visible,.setup-footer .btn:focus-visible{outline:3px solid var(--forest-deep);outline-offset:3px;box-shadow:0 0 0 3px #fff}
+/* Disabled: flat gray with readable text (5:1), no hover, no press. */
+.btn:disabled,.setup-actions .btn:disabled{background:var(--surface-2);color:var(--mut);cursor:not-allowed;transform:none}
+@media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
+/* Enabled <-> disabled switches instantly: fading the fill under instantly
+   changed text would flash low-contrast text for a moment. */
+.btn{transition:background-color .15s,color .15s,box-shadow .15s,transform .12s}
+.setup-actions .btn,.btn:disabled{transition:transform .12s}
+/* Today's total: lime card (not a dark block) so it never reads as a second button. */
+.today-total{background:var(--lime);color:var(--forest-deep)}
+.today-total b{color:var(--forest-deep)}
+
+/* ==========================================================================
+   Less light green. Like the reference: mostly white + neutral gray,
+   deep green for actions and selection, lime used once per screen at most
+   (Today's total). Selected states are white + green outline + check.
+   ========================================================================== */
+:root{
+  --surface:#f3f4f3;           /* neutral gray cards */
+  --surface-2:#e8eae9;
+  --line:#e1e4e2;
+  --leaf-bg:#e8eedf;           /* original value: keeps the setup progress bar as it was */
+  --track:#e8eae9;             /* progress ring track */
+  --mint:var(--surface);
+  --grain-bg:var(--surface);   /* notes: neutral */
+}
+.tile.on{background:var(--canvas);border-color:var(--leaf);box-shadow:0 2px 10px rgb(28 39 36 / 6%)}
+.chip.on{background:var(--canvas);border-color:var(--leaf);color:var(--forest-deep)}
+.btn.swap-plan[aria-pressed="true"]{background:var(--canvas);color:var(--leaf);box-shadow:inset 0 0 0 1.5px var(--leaf)}
+@media(hover:hover){.btn.swap-plan[aria-pressed="true"]:hover{background:var(--surface)}}
+.gain{background:var(--canvas);color:var(--leaf)}
+.opt.on .gain{background:var(--surface);color:var(--leaf)}
+.nav-icon .badge{background:var(--leaf);color:#fff}
+.reminder-icon{background:var(--surface);color:var(--leaf)}
+.note{background:var(--surface)}
+
+
+
+/* ==========================================================================
+   Full-bleed panoramas (Headspace-style). The illustration starts at the very
+   top of the screen; the status bar and setup progress bar float over it,
+   and the page meets the picture with a soft white curve.
+   ========================================================================== */
+.phone{--status-h:54px;--steps-h:0px}
+.phone:has(#setup-steps:not([hidden])){--steps-h:64px}
+.phone>.device-status{position:absolute;top:0;left:0;right:0;z-index:4;background:transparent}
+.setup-steps{position:absolute;top:var(--status-h);left:0;right:0;z-index:3;background:transparent}
+/* Frosted backing so the steps stay legible over the picture and over scrolled text. */
+.setup-steps ol{position:relative}
+.setup-steps ol::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:14px;background:rgb(255 255 255 / 80%);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 3px rgb(30 40 34 / 8%)}
+.setup-steps::before{z-index:1}
+.setup-step{position:relative;z-index:2}
+.scr{padding-top:calc(var(--status-h) + var(--steps-h) + var(--space-6));scroll-padding-top:calc(var(--status-h) + var(--steps-h) + 12px)}
+.scene{width:calc(100% + 2 * var(--content-gutter));max-width:none;height:auto;border-radius:0;
+  margin:calc(-1 * (var(--status-h) + var(--steps-h) + var(--space-6))) calc(-1 * var(--content-gutter)) 8px;
+  -webkit-mask-image:radial-gradient(ellipse 62% 74px at 50% 100%,transparent 99%,#000 100%);
+          mask-image:radial-gradient(ellipse 62% 74px at 50% 100%,transparent 99%,#000 100%)}
+.notification-screen{padding-top:0!important}
+@media(max-width:600px),(pointer:coarse) and (max-width:1000px){
+  /* The picture runs behind the phone's own status bar. */
+  .phone{padding-top:0;--status-h:env(safe-area-inset-top,0px)}
+}
+/* Real phones have their own status bar: hide the simulated one there. */
+@media(max-width:600px),(pointer:coarse) and (max-width:1000px){.phone>.device-status{display:none}}
+.scene{margin-bottom:-36px}
+
+/* No visible scrollbars anywhere; content still scrolls by touch, wheel and keyboard. */
+html,body,.scr,#review-foods,.app-dialog{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,.scr::-webkit-scrollbar,#review-foods::-webkit-scrollbar,.app-dialog::-webkit-scrollbar{display:none}
+
+/* Rounded device corners only in the desktop preview; a real phone screen is square-edged,
+   so nothing at the top (progress bar, picture) gets clipped. */
+@media(max-width:600px),(pointer:coarse) and (max-width:1000px){.phone{border-radius:0}}
+
+/* ==========================================================================
+   Setup progress bar v2: rounded segmented control.
+   Frosted light-gray pill with a soft drop shadow (stays visible over
+   scrolled content), a white pill for the current step, neutral text.
+   Green is kept only for the current step's number dot.
+   ========================================================================== */
+:root{--focus:#1c2724}
+.phone:has(#setup-steps:not([hidden])){--steps-h:72px}
+.setup-steps{--nav-top:14px;--nav-item-height:48px;--nav-gap:4px;padding:14px calc(var(--content-gutter) + 4px) 10px;--nav-inset:calc(var(--content-gutter) + 4px)}
+.setup-steps ol::after{inset:-4px;border-radius:999px;background:rgb(238 241 239 / 86%);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:0 8px 24px rgb(20 30 25 / 14%),0 1px 2px rgb(20 30 25 / 10%),inset 0 0 0 1px rgb(255 255 255 / 60%)}
+.setup-steps::before{border-radius:999px;background:#fff;box-shadow:0 1px 3px rgb(20 30 25 / 14%),0 2px 8px rgb(20 30 25 / 6%)}
+.setup-step{border-radius:999px;color:var(--ink)}
+.setup-step.current{color:var(--ink)}
+.setup-step.upcoming{color:var(--mut)}
+.step-marker{border-color:#c3cac6;background:transparent}
+.complete .step-marker{background:#fff;border-color:#fff;color:var(--ink);box-shadow:0 0 0 1px #d7ddd9}
+@media(hover:hover){.setup-steps button.setup-step:hover{background:rgb(255 255 255 / 65%)}}
+.setup-steps button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;box-shadow:inset 0 0 0 4px #fff}
+
+/* App-wide focus: charcoal ring with a white gap, so focus is not another green. */
+.btn:focus-visible,.setup-footer .btn:focus-visible{outline-color:var(--focus)}
+.phone::before{content:'';position:absolute;left:0;right:0;top:0;z-index:2;height:calc(var(--status-h) + var(--steps-h) + 8px);
+  background:linear-gradient(rgb(255 255 255 / 96%) 55%,rgb(255 255 255 / 0));opacity:0;pointer-events:none;transition:opacity .2s}
+.phone.is-scrolled::before{opacity:1}
+@media(prefers-reduced-motion:reduce){.phone::before{transition:none}}
+
+/* ==========================================================================
+   Setup progress v3: part of the illustration, scrolls away with it.
+   Four markers on a thin line in the sky, labels underneath. No pill,
+   no panel. Progress fill grows along the line as steps complete.
+   ========================================================================== */
+.phone:has(#setup-steps:not([hidden])){--steps-h:62px}
+.scr{position:relative}
+.setup-steps{position:absolute;top:calc(var(--status-h) + 10px);left:0;right:0;z-index:3;
+  padding:0 var(--content-gutter);background:transparent}
+.setup-steps::before{display:none}
+.setup-steps ol{position:relative;gap:0}
+/* Track and fill: from the first marker's centre to the last. */
+.setup-steps ol::before,.setup-steps ol::after{content:'';position:absolute;top:12px;left:12.5%;height:2px;border-radius:2px;z-index:0;
+  inset-block-end:auto;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.setup-steps ol::before{right:12.5%;background:rgb(255 255 255 / 85%)}
+.setup-steps ol::after{inset-inline-end:auto;width:calc(75% * var(--nav-index, 0) / 3);background:var(--ink);transition:width .3s var(--motion-arrive)}
+.setup-step{position:relative;z-index:1;min-height:0;padding:0 0 2px;gap:6px;border-radius:10px;background:none;
+  font-size:.75rem;font-weight:600;color:var(--ink)}
+.setup-step.upcoming{color:var(--mut);font-weight:500}
+.setup-step.current{font-weight:700}
+.step-marker{flex:0 0 26px;width:26px;height:26px;border:0;background:rgb(255 255 255 / 80%);color:var(--mut);font-size:12px;font-weight:700;box-shadow:none}
+.complete .step-marker{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgb(20 30 25 / 12%)}
+.current .step-marker{background:var(--ink);color:#fff;box-shadow:0 0 0 4px rgb(255 255 255 / 75%)}
+@media(hover:hover){.setup-steps button.setup-step:hover{background:none;text-decoration:underline;text-underline-offset:3px}}
+.setup-steps button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.setup-steps ol::after{transition:none}}
+
+/* Only the status bar stays put now; give it a soft backdrop once you scroll. */
+.phone::before{height:calc(var(--status-h) + 6px)}
+/* Progress: current step and filled line use the primary green, like the main button. */
+.current .step-marker{background:var(--leaf);color:#fff}
+.setup-steps ol::after{background:var(--leaf)}
+
+/* ==========================================================================
+   Premium polish (Headspace reference). Same fonts, icons, copy and flow;
+   larger controls, softer depth, tactile buttons, custom form controls.
+   ========================================================================== */
+:root{
+  --surface:#f4f5f4;
+  --elev-1:0 1px 2px rgb(28 39 36 / 5%),0 4px 14px rgb(28 39 36 / 6%);
+  --elev-2:0 2px 4px rgb(28 39 36 / 6%),0 10px 28px rgb(28 39 36 / 10%);
+  --radius-card:22px;
+}
+/* Type rhythm */
+.scr>h1{font-size:2.125rem;letter-spacing:-.03em;margin-bottom:10px}
+.sub{font-size:1rem;line-height:1.55;margin-bottom:28px}
+.grp{font-size:1.125rem;margin:32px 0 14px}
+.card-title{font-size:1.0625rem}
+
+/* Primary: big pill with a tactile darker underside, pressed = sinks 2px. */
+.btn{min-height:56px;font-size:1rem;font-weight:700;letter-spacing:.005em}
+.btn:not(.ghost):not(:disabled){box-shadow:0 3px 0 var(--forest-deep)}
+.btn:not(.ghost):not([aria-pressed="true"]):active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--forest-deep)}
+/* Secondary: full soft pill with a light underside, same family as primary. */
+.ghost{background:var(--surface);box-shadow:0 2px 0 #e2e5e3}
+.ghost:active:not(:disabled){transform:translateY(2px);box-shadow:0 0 0 #e2e5e3}
+.card .ghost,.app-dialog .ghost{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line),0 2px 0 #e2e5e3}
+.setup-actions .btn{min-height:56px}
+.setup-actions .setup-back{flex:0 0 96px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line),0 2px 0 #e2e5e3}
+.btn:disabled,.setup-actions .btn:disabled{box-shadow:none}
+
+/* Cards and tiles: soft fill + gentle depth, larger radius and padding. */
+.card,.settings-card,.settings-card:has(.overview-habit-actions){border-radius:var(--radius-card);padding:20px;box-shadow:var(--elev-1);background:#fff}
+.card.habit-field{box-shadow:none;background:transparent;padding:0}
+.today-total{box-shadow:none}
+.tiles{gap:12px}
+.tile{min-height:100px;padding:16px;border-radius:20px;background:#fff;border:2px solid transparent;box-shadow:var(--elev-1);font-size:1rem}
+.tile small{font-size:.875rem}
+.tile .tick{width:28px;height:28px;top:14px;right:14px;border-color:#c9cfcb}
+.tile.on{background:#fff;border-color:var(--leaf);box-shadow:var(--elev-2)}
+.mine-item,.staples-list .mine-item{background:#fff;box-shadow:var(--elev-1);border-radius:20px}
+
+/* Category filter pills */
+.cats{gap:10px;padding-block:6px 10px}
+.cat{min-height:46px;padding:10px 18px 10px 14px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-size:.9375rem}
+.cat.on{box-shadow:none}
+
+/* Swap card: options as soft rows, actions as full-width pills. */
+.swap-card{padding:20px 16px}
+.opt{min-height:56px;padding:12px;border-radius:16px}
+.opt.on{box-shadow:inset 0 0 0 2px var(--leaf),0 4px 12px rgb(15 61 42 / 12%)}
+.swap-actions{display:grid;gap:10px;padding:8px 0 0}
+.swap-actions>*{width:100%;justify-content:center;min-height:48px;border-radius:999px;font-size:.9375rem}
+.btn.swap-plan{box-shadow:0 3px 0 var(--forest-deep)}
+.btn.swap-plan[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--leaf)}
+
+/* Chips used as answers (Yes / Skip, shopping list): equal, larger pills. */
+.today-card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{min-height:48px;padding-inline:18px;font-size:.9375rem;font-weight:600}
+.settings-heading .chip{min-height:40px;background:#f4f5f4;padding-inline:16px;margin-right:0}
+
+/* Custom selects and inputs: tall, soft, with our own chevron. */
+.scr select,.app-dialog select,.scr input:not([type=checkbox]),.app-dialog input{
+  min-height:56px;border-radius:16px;border:1.5px solid var(--line);background-color:#fff;font-size:1rem;padding-inline:16px;
+  box-shadow:0 1px 2px rgb(28 39 36 / 4%)}
+.scr select,.app-dialog select{-webkit-appearance:none;appearance:none;padding-right:44px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%231c2724' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 16px center}
+.scr :is(select,input):hover,.app-dialog :is(select,input):hover{border-color:#b9c1bc}
+.habit-field label{font-size:1rem}
+
+/* Bottom tab bar: white floating pill with a soft shadow; gray pill marks the tab. */
+.phone .nav{background:#fff;box-shadow:var(--elev-2)}
+.phone .nav::before{background:var(--surface);box-shadow:none}
+
+/* Dialogs: larger radius and padding, softer shadow. */
+.app-dialog{border-radius:28px;box-shadow:0 20px 60px rgb(20 30 25 / 22%)}
+.app-dialog form,.sources-content{padding:26px}
+.gain,.opt.on .gain{background:var(--surface);color:var(--leaf)}
+.scr :is(select,input:not([type=checkbox])),.app-dialog :is(select,input){border-color:var(--control-line)}
+.card .settings-heading .chip:not(.on){background:var(--surface)}
+.card.today-total{background:var(--lime);color:var(--forest-deep);box-shadow:none}
+
+/* Frequency stepper: the − / + are filled primary buttons, the count reads bold. */
+.staples-list .mine-item .step,.mine-item .step{gap:6px;padding:4px;border:0;background:var(--surface);border-radius:999px;box-shadow:none}
+.mine-item .step button{width:40px;height:40px;border-radius:50%;background:var(--leaf);color:#fff;font-size:20px;font-weight:700;box-shadow:0 2px 0 var(--forest-deep)}
+.mine-item .step button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+@media(hover:hover){.mine-item .step button:hover:not(:disabled){background:var(--forest-deep)}}
+.mine-item .step button:disabled{background:var(--surface-2);color:var(--mut);box-shadow:none;opacity:1}
+.mine-item .step button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.step output{min-width:72px;font-size:1rem;font-weight:700;color:var(--ink)}
+/* Lock screen: the status bar floats over content, so start below it. */
+.lockscreen{padding-top:calc(var(--status-h) + 28px)}
+
+/* ==========================================================================
+   Photo panoramas replace the illustrations. Same full-bleed frame and white
+   dome curve; a soft white fade at the top keeps the status bar and the
+   progress bar legible over the photo.
+   ========================================================================== */
+.scene.scene-photo{position:relative;display:block;height:calc(var(--status-h) + var(--steps-h) + 250px);background:var(--surface);overflow:hidden}
+.scene.scene-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.scene.scene-photo::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(rgb(255 255 255 / 92%) 0,rgb(255 255 255 / 70%) calc(var(--status-h) + var(--steps-h) * .7),rgb(255 255 255 / 0) calc(var(--status-h) + var(--steps-h) + 40px))}
+.phone:has(#setup-steps[hidden]) .scene.scene-photo::after{background:linear-gradient(rgb(255 255 255 / 70%) 0,rgb(255 255 255 / 0) calc(var(--status-h) + 30px))}
+/* Progress markers read on a photo: upcoming dots get a solid white fill. */
+.step-marker{background:rgb(255 255 255 / 95%)}
+.setup-steps ol::before{background:#fff}
+
+/* ==========================================================================
+   Saans for all text except titles (titles keep Fraunces).
+   Purchased web files: Regular (400) and Medium (500). Heavier weights map to
+   Medium, since font-synthesis is off.
+   ========================================================================== */
+@font-face{font-family:'Saans';src:url('fonts/Saans-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Saans';src:url('fonts/Saans-Medium.woff2') format('woff2');font-weight:500 900;font-style:normal;font-display:swap}
+body,button,input,select,textarea,.lock-time,.lock-top h1,.app-dialog label{font-family:'Saans','DM Sans',system-ui,sans-serif}
+
+/* ==========================================================================
+   Setup progress v4: compact frosted pill over the photo.
+   Small inline markers + labels; a translucent white backing keeps it legible
+   on any photo without a large white wash over the picture.
+   ========================================================================== */
+.phone:has(#setup-steps:not([hidden])){--steps-h:50px}
+.setup-steps{top:calc(var(--status-h) + 8px);padding:0 var(--content-gutter)}
+.setup-steps ol{height:38px;padding:0 6px;align-items:center;border-radius:999px;
+  background:rgb(255 255 255 / 86%);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:0 2px 10px rgb(20 30 25 / 14%)}
+.setup-steps ol::before,.setup-steps ol::after{display:none}
+.setup-step{flex-direction:row;gap:5px;min-height:30px;padding:0 4px;font-size:.75rem;white-space:nowrap}
+.step-marker{flex:0 0 18px;width:18px;height:18px;font-size:10px;background:var(--surface-2);color:var(--mut)}
+.complete .step-marker{background:var(--leaf-bg);color:var(--leaf);box-shadow:none}
+.current .step-marker{background:var(--leaf);color:#fff;box-shadow:none}
+.step-marker svg{width:11px;height:11px}
+.setup-steps button:focus-visible{outline-offset:1px;border-radius:999px}
+/* Only a light fade where the status bar sits (desktop preview). */
+.scene.scene-photo::after,.phone:has(#setup-steps[hidden]) .scene.scene-photo::after{
+  background:linear-gradient(rgb(255 255 255 / 60%) 0,rgb(255 255 255 / 0) calc(var(--status-h) + 20px))}
+
+/* ==========================================================================
+   Round: splash photo, progress bar v5, flat buttons, centered headers.
+   ========================================================================== */
+/* Splash: overhead breakfast table; the logo sits on a frosted white pill. */
+.launch-screen{position:relative;overflow:hidden;background:#f6f3ee}
+.launch-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.launch-brand{position:relative;z-index:1;padding:14px 26px;border-radius:999px;
+  background:rgb(255 255 255 / 90%);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:0 10px 30px rgb(20 30 25 / 18%)}
+
+/* Progress bar v5: frosted pill, markers on a connecting line, labels centred under them. */
+.phone:has(#setup-steps:not([hidden])){--steps-h:64px}
+.setup-steps{top:calc(var(--status-h) + 8px)}
+.setup-steps ol{position:relative;height:auto;padding:8px 0 7px;align-items:start;border-radius:20px;isolation:isolate}
+.setup-steps ol::before,.setup-steps ol::after{display:block;content:'';position:absolute;top:17px;left:12.5%;height:2px;border-radius:2px;z-index:0}
+.setup-steps ol::before{right:12.5%;width:auto;background:#d9dfdb}
+.setup-steps ol::after{right:auto;width:calc(75% * var(--nav-index, 0) / 3);background:var(--leaf);transition:width .3s var(--motion-arrive)}
+.setup-steps li{display:flex;justify-content:center}
+.setup-step{position:relative;z-index:1;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:100%;
+  min-height:0;padding:0 2px;font-size:.6875rem;line-height:1.2;text-align:center;color:var(--ink);font-weight:500}
+.setup-step.upcoming{color:var(--mut)}
+.step-marker{flex:0 0 20px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;
+  font-size:11px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums;
+  background:#fff;color:var(--mut);box-shadow:inset 0 0 0 1.5px #c9d0cc}
+.complete .step-marker{background:var(--leaf);color:#fff;box-shadow:none}
+.current .step-marker{background:var(--leaf);color:#fff;box-shadow:0 0 0 3px rgb(15 61 42 / 20%)}
+.step-marker svg{width:12px;height:12px;display:block}
+.setup-steps ol::after{z-index:0}
+@media(prefers-reduced-motion:reduce){.setup-steps ol::after{transition:none}}
+
+/* Buttons: flat (no underside shadow), larger centred labels. */
+.btn,.setup-actions .btn,.swap-actions>*{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;font-size:1.0625rem}
+.btn,.btn:not(.ghost):not(:disabled),.btn.swap-plan,.ghost,.setup-actions .setup-back,.card .ghost,.app-dialog .ghost,.mine-item .step button{box-shadow:none}
+.setup-actions .setup-back,.card .ghost,.app-dialog .ghost{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.swap-plan[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--leaf)}
+.btn:not(.ghost):not([aria-pressed="true"]):active:not(:disabled),.ghost:active:not(:disabled),.mine-item .step button:active:not(:disabled){transform:scale(.98);box-shadow:none}
+.setup-actions .setup-back:active{box-shadow:inset 0 0 0 1.5px var(--line)}
+.mine-item .step button{display:grid;place-items:center;line-height:1;padding:0}
+.chip{display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+
+/* Centred page header: title and subtitle. */
+.scr>h1,.scr>h1+.sub{text-align:center;margin-inline:auto}
+.scr>h1+.sub{max-width:34ch}
+.edit-staples{display:block;margin-inline:auto}
+
+/* ==========================================================================
+   Lock screen in the iOS 27 style (shipped with iPhone 18 Pro): photo
+   wallpaper, date over a large clock, Liquid Glass notification and
+   flashlight/camera buttons.
+   ========================================================================== */
+.lockscreen{justify-content:space-between;background:linear-gradient(rgb(10 20 30 / 45%),rgb(10 20 30 / 0) 38%,rgb(10 20 30 / 0) 60%,rgb(10 20 30 / 35%)),var(--lock-wallpaper) center/cover no-repeat,#3c5566;
+  padding:calc(var(--status-h) + 14px) 14px max(18px,env(safe-area-inset-bottom))}
+.lock-top{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;text-shadow:0 1px 12px rgb(0 0 0 / 25%)}
+.lock-glyph svg{width:18px;height:18px;opacity:.9}
+.lock-date{font:500 1.125rem/1.2 -apple-system,'SF Pro Display','Saans',system-ui,sans-serif;letter-spacing:.01em}
+.lock-time{font:600 6.25rem/1 -apple-system,'SF Pro Rounded','SF Pro Display',system-ui,sans-serif;letter-spacing:-.02em;
+  color:rgb(255 255 255 / 88%);text-shadow:0 2px 24px rgb(0 0 0 / 18%)}
+.lock-top h1{margin-top:6px;font:500 .8125rem/1.3 'Saans',system-ui,sans-serif;opacity:.85}
+.lock-actions{display:grid;gap:10px}
+.lock-notification{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:26px;color:#fff;text-align:left;
+  background:rgb(255 255 255 / 22%);border:1px solid rgb(255 255 255 / 30%);
+  -webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 35%),0 8px 24px rgb(0 0 0 / 12%)}
+.lock-app-icon{flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#fff;display:grid;place-items:center}
+.lock-app-icon .launch-ring{width:22px;height:22px}
+.lock-note-body{flex:1;min-width:0}
+.lock-notification strong{color:#fff}
+.lock-notification strong span{color:rgb(255 255 255 / 75%)}
+.lock-notification p{margin:3px 0 4px;color:#fff}
+.lock-notification small{color:rgb(255 255 255 / 75%)}
+.lock-back{justify-self:center;border-radius:999px;background:rgb(255 255 255 / 22%);border:1px solid rgb(255 255 255 / 30%);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.lock-quick{display:flex;justify-content:space-between;padding:6px 26px 0}
+.lock-round{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:rgb(255 255 255 / 20%);border:1px solid rgb(255 255 255 / 28%);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.lock-round svg{width:22px;height:22px}
+.is-lockscreen .device-status{background:transparent;color:#fff}
+
+/* iPhone 18 Pro: smaller Dynamic Island (Face ID moved under the display).
+   Exact size isn't published; reports suggest about a third smaller. */
+.island{width:92px;height:30px;top:12px}
+.device-status{grid-template-columns:1fr 92px 1fr}
+
+/* ==========================================================================
+   Alignment fixes (measured) and roomier spacing.
+   ========================================================================== */
+/* Tile check badge lines up with the food name's first line. */
+.tile .tick{top:15px}
+.tile .nm{display:block;min-height:28px;line-height:28px;padding-right:36px}
+
+/* − / + / × drawn as exact centred lines instead of font glyphs. */
+.mine-item .step button,.rm{position:relative;font-size:0;line-height:0}
+.mine-item .step button::before,.mine-item .step button::after{content:'';position:absolute;left:50%;top:50%;width:13px;height:2.2px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%)}
+.mine-item .step button[data-d="1"]::after{transform:translate(-50%,-50%) rotate(90deg)}
+.mine-item .step button[data-d="-1"]::after{display:none}
+.rm::before,.rm::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:1.8px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg)}
+.rm::after{transform:translate(-50%,-50%) rotate(-45deg)}
+
+/* Your staples row: × sits on the food-name line, stepper below. */
+.staples-list .mine-item{grid-template-columns:minmax(0,1fr) 44px;align-items:center;row-gap:12px;padding:14px 8px 16px 18px}
+.staples-list .mine-item .nm{grid-column:1;grid-row:1;font-size:1.0625rem}
+.staples-list .mine-item .rm{grid-column:2;grid-row:1;align-self:center;width:40px;height:40px}
+.staples-list .mine-item .step{grid-column:1 / 3;grid-row:2;justify-self:start}
+
+/* Today: checkbox aligns with the first line of its label. */
+.today-card label.today-swap{align-items:flex-start;gap:14px}
+.today-swap input{margin-top:3px}
+
+/* Spacing: more room between components, and between text blocks. */
+body{line-height:1.6}
+.scr>h1{margin-bottom:12px}
+.sub{margin-bottom:32px}
+.grp{margin:36px 0 16px}
+.cats{margin-bottom:8px}
+.tiles{gap:14px}
+.card,.settings-card,.settings-card:has(.overview-habit-actions){padding:22px;margin-bottom:16px}
+.card-title{margin-bottom:6px;line-height:1.4}
+.settings-heading{margin-bottom:12px}
+.data-row,.overview-sections .data-row:not(:last-child){padding-block:9px}
+.data-row:not(.row) .mut{display:block;margin-top:4px}
+.data-row.row{align-items:baseline}
+.mut{line-height:1.55}
+.swap-context{margin:6px 0 16px}
+.opts{gap:8px}
+.swap-detail{margin:12px 0 18px}
+.swap-actions{gap:12px;padding-top:4px}
+.today-card label.today-swap{padding-block:12px 4px}
+.today-card .mut{margin:8px 0 16px}
+.today-card .row{gap:12px}
+.staples-list{gap:14px}
+.habit-field{margin-bottom:32px}
+.habit-field label{margin-bottom:12px}
+.habit-field .habit-portion{margin-top:18px}
+.note{margin-bottom:18px;padding:16px 18px}
+.setup-actions{gap:12px}
+.setup-summary{margin-bottom:12px}
+.shop-item{padding-block:14px;gap:12px}
+/* Wallpaper is now the Vitra-style drawing; lighter scrim so the curves show. */
+.lockscreen{background:linear-gradient(rgb(5 12 20 / 25%),rgb(5 12 20 / 0) 30%),var(--lock-wallpaper) center/cover no-repeat,#1b3a55}
+
+/* ==========================================================================
+   Custom dropdown (replaces the native picker). Opens inside the page and
+   scrolls with it.
+   ========================================================================== */
+.dd{position:relative}
+.dd-native{position:absolute!important;inset:auto auto 0 0;width:1px!important;height:1px!important;min-height:0!important;opacity:0;pointer-events:none;padding:0!important;border:0!important}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:0 16px 0 18px;
+  border:1.5px solid var(--control-line);border-radius:16px;background:#fff;color:var(--ink);font-size:1rem;text-align:left;
+  box-shadow:0 1px 2px rgb(28 39 36 / 4%);transition:border-color .15s,box-shadow .15s}
+.dd-btn.placeholder .dd-value{color:var(--mut)}
+.dd-btn svg{width:20px;height:20px;flex-shrink:0;transition:transform .2s var(--motion-arrive)}
+.dd.open .dd-btn{border-color:var(--leaf);box-shadow:0 0 0 3px rgb(15 61 42 / 16%)}
+.dd.open .dd-btn svg{transform:rotate(180deg)}
+@media(hover:hover){.dd-btn:hover{border-color:#6f7b77}}
+.dd-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.dd-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 8px);margin:0;padding:6px;list-style:none;
+  max-height:288px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  background:#fff;border-radius:18px;box-shadow:0 12px 32px rgb(20 30 25 / 16%),0 0 0 1px rgb(20 30 25 / 6%);
+  animation:dd-in .16s var(--motion-arrive)}
+.dd-list::-webkit-scrollbar{display:none}
+.dd-list[hidden]{display:none}
+.dd-list:focus{outline:none}
+.dd-list:focus-visible{box-shadow:0 12px 32px rgb(20 30 25 / 16%),0 0 0 2px var(--focus)}
+.dd-list [role=option]{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:0 14px;border-radius:12px;
+  font-size:1rem;color:var(--ink);cursor:pointer}
+.dd-list [role=option] svg{width:18px;height:18px;flex-shrink:0;color:var(--leaf);visibility:hidden}
+.dd-list [role=option][aria-selected="true"]{font-weight:500;color:var(--leaf)}
+.dd-list [role=option][aria-selected="true"] svg{visibility:visible}
+.dd-list [role=option].active{background:var(--surface)}
+.dd-list:focus-visible [role=option].active{box-shadow:inset 0 0 0 2px var(--leaf)}
+@keyframes dd-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.dd-list{animation:none}.dd-btn svg{transition:none}}
+.app-dialog .dd{margin:0 0 14px}
+
+/* Card titles with an icon (Setup overview, Preferences). */
+.settings-heading .card-title,.goal-card .card-title{display:inline-flex;align-items:center;gap:10px;margin:0}
+.card-icon{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--leaf-bg);color:var(--leaf)}
+.card-icon svg{width:18px;height:18px;display:block}
+.goal-card{align-items:center}
+
+/* Primary green, deeper (from the reference's background green). No new hues:
+   only the brand green family changes; light greens and neutrals stay. */
+:root{
+  --leaf:#0f3d2a;              /* primary: 12.2:1 with white */
+  --leaf-strong:#0c3322;
+  --forest-deep:#0a2c1e;       /* hover / pressed */
+}

@@ -1,4 +1,65 @@
 <!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f5ed"><meta name="description" content="FibreRing: a gentle, interactive prototype for building everyday fiber habits."><title>FibreRing — A little more, every day</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="description" content="FiberRing: a gentle, interactive prototype for building everyday fiber habits."><title>FiberRing — A little more, every day</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://images.unsplash.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
 <body>
-<div class="device-stage"><main class="phone" aria-label="FibreRing app"><div class="device-status" aria-hidden="true"><span>9:41</span><span class="island"></span><span>▮▮▮ ▰</span></div><header class="app-header"><button class="header-back" id="header-back" data-act="back" aria-label="Go back" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><div class="small-brand">FibreRing</div></header><div class="scr" id="scr"></div><nav class="nav" id="nav" aria-label="Primary"></nav></main></div><script src="app.js"></script></body></html>
+<div class="device-stage">
+  <main class="phone" aria-label="FiberRing app">
+    <div class="device-status" aria-hidden="true"><span class="ds-time">9:41</span><span class="island"></span><span class="ds-icons"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7.5" width="3" height="4.5" rx="1"/><rect x="5" y="5.3" width="3" height="6.7" rx="1"/><rect x="10" y="2.9" width="3" height="9.1" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.6L5.45 9.05A3.6 3.6 0 0 1 10.55 9.05Z"/><path d="M4.54 8.14L2.84 6.44A7.3 7.3 0 0 1 13.16 6.44L11.46 8.14A4.9 4.9 0 0 0 4.54 8.14Z"/><path d="M1.92 5.52L0.22 3.82A11 11 0 0 1 15.78 3.82L14.08 5.52A8.6 8.6 0 0 0 1.92 5.52Z"/></svg><svg width="28" height="13" viewBox="0 0 28 13" fill="currentColor"><rect x=".5" y=".5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="2" width="21" height="9" rx="2.4"/><path d="M25.8 4.4v4.2c.8-.3 1.4-1.1 1.4-2.1s-.6-1.8-1.4-2.1Z" fill-opacity=".4"/></svg></span></div>
+    <div class="launch-screen" id="launch-screen">
+      <img class="launch-photo" src="https://images.unsplash.com/photo-1536511657325-a3f3226b3bbe?auto=format&amp;fit=crop&amp;w=900&amp;h=1600&amp;q=80" alt="" aria-hidden="true">
+      <div class="launch-brand"><span class="launch-ring" aria-hidden="true"></span>FiberRing</div>
+    </div>
+    <nav class="setup-steps" id="setup-steps" aria-label="Setup steps" hidden></nav>
+    <div class="scr" id="scr"></div>
+    <footer class="setup-footer" id="setup-footer" hidden>
+      <div class="setup-summary" id="setup-summary" hidden>
+        <span id="staple-count" role="status"><span id="staple-count-value"></span> <span id="staple-count-label"></span></span>
+      </div>
+      <div class="setup-actions" id="setup-actions"></div>
+    </footer>
+    <nav class="nav" id="nav" aria-label="Primary" hidden></nav>
+    <dialog class="app-dialog" id="staple-dialog" aria-labelledby="staple-dialog-title">
+      <form id="staple-form">
+        <h2 id="staple-dialog-title" tabindex="-1" autofocus>Add a staple</h2>
+        <label for="staple-name">Staple name</label>
+        <input id="staple-name" maxlength="60" required placeholder="e.g. Regular pasta">
+        <label for="staple-freq">Times per week</label>
+        <select id="staple-freq">
+          <option>1</option><option>2</option><option selected>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option>
+        </select>
+        <div class="staple-actions">
+          <button class="btn ghost" type="button" data-act="closeDialog">Cancel</button>
+          <button class="btn" type="submit">Add staple</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="app-dialog" id="reminder-dialog" aria-labelledby="reminder-title" aria-describedby="reminder-description">
+      <form id="reminder-form">
+        <span class="reminder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg></span>
+        <h2 id="reminder-title" tabindex="-1" autofocus>Set up reminder</h2>
+        <p class="mut" id="reminder-description"></p>
+        <label for="habit-time">Daily reminder time</label>
+        <input id="habit-time" type="time" required>
+        <button id="reminder-submit" class="btn" type="submit">Save &amp; preview notification</button>
+        <button id="reminder-back" class="link" type="button" data-act="closeDialog">Back to overview</button>
+      </form>
+    </dialog>
+    <dialog class="app-dialog" id="sources-dialog" aria-labelledby="sources-title" aria-describedby="sources-description">
+      <div class="sources-content">
+        <h2 id="sources-title" tabindex="-1" autofocus>Portion sizes &amp; sources</h2>
+        <p id="sources-description" class="mut">Reference portions and example products. Fiber varies by brand and preparation.</p>
+        <ul class="sources-list">
+          <li><a href="https://www.nal.usda.gov/sites/default/files/page-files/Total_Dietary_Fiber.pdf" target="_blank" rel="noopener">USDA nutrient data</a></li>
+          <li><a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a></li>
+          <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK589559/table/usdaddb12.tab1/" target="_blank" rel="noopener">USDA cereal baseline</a></li>
+          <li><a href="https://www.dietaryguidelines.gov/sites/default/files/2024-08/Food-Sources-Fiber-Standard-508C.pdf" target="_blank" rel="noopener">USDA/HHS portions</a></li>
+          <li><a href="https://nutrition.va.gov/NUTRITION/docs/UpdatedPatientEd/FiberContentofFoods2021.pdf" target="_blank" rel="noopener">VA oatmeal data</a></li>
+        </ul>
+        <button class="btn ghost" type="button" data-act="closeDialog">Close</button>
+      </div>
+    </dialog>
+  </main>
+</div>
+<script src="photos.js"></script>
+<script src="app.js"></script>
+</body></html>

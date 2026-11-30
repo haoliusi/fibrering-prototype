@@ -1,4 +1,4 @@
-# FibreRing
+# FiberRing
 
 A gentle, interactive prototype for building everyday fiber habits. Plain HTML, CSS and JavaScript, with no build step and no dependencies.
 
@@ -14,9 +14,9 @@ Then visit http://localhost:4173.
 
 ## Flow
 
-**Onboarding (once):** Check-in (browse staples by category and tap to add, then review times per week for each in "Your staples" at the end) -> Swaps (3 curated options per staple, "See more" for the rest, or add your own swap with its fiber; add swaps to the meal plan and the shopping list) -> Habit (if-then plan and reminder) -> notification preview.
+**Onboarding (once):** Check-in (select foods, then confirm weekly frequencies in the **Your staples** overlay) → Swaps (choose alternatives for the meal plan) → Habit (choose a meal, food, and portion) → Setup overview (review or edit all three choices) → set a required daily reminder in an overlay → open the notification preview to reach Today. Only Check-in, Swaps and Habit appear in the progress bar.
 
-**After setup:** bottom navigation with **Today**, **Progress**, **Shopping** and **Preferences**. Shopping lists swap and habit items with amounts for one week (servings = times per week; habit = daily portion x 7). Preferences summarizes your setup choices and lets you edit each section.
+**After setup:** bottom navigation with **Today**, **Progress**, **Shopping** and **Preferences**. Shopping lists swap and habit items with amounts for one week (servings = times per week; habit = daily portion x 7). Preferences summarizes the setup choices and lets you edit the daily reminder time. The prototype simulates the notification inside the app.
 
 The daily goal is +15 g of added fiber. State is saved in `localStorage` under `fibrering-v1`. Use **Restart** on the Progress tab to clear it.
 
@@ -31,3 +31,8 @@ The staples catalog (`STAPLES`, grouped by `CATS`) and each staple's swap option
 - `dist/app.js`: state, rendering and event handling
 
 Fiber estimates come from USDA, USDA/HHS and VA reference tables (linked in the app). Values vary by brand and preparation.
+
+## Photos and fonts
+
+- Screen header photos are free photos from [Unsplash](https://unsplash.com) (Unsplash License), loaded from `images.unsplash.com` and listed in `dist/photos.js`. They need a network connection; without one a gray placeholder shows.
+- Body text uses **Saans** (Regular and Medium web files in `dist/fonts/`, from a purchased Displaay license); titles use Fraunces. Check that the Saans license covers where this prototype is published.
