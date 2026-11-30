@@ -1,0 +1,4 @@
+dist/fonts/
+dist/.vercel/
+.vercel/
+.DS_Store
