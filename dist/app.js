@@ -142,9 +142,13 @@ function habitGain() {
   const perHalfCup = FOODS[S.habit.food] ?? S.customFoods?.[S.habit.food] ?? 0;
   return roundFiber(perHalfCup * (S.habit.cups || 0) * 2);
 }
-function habitPortion() {
+function habitServing() {
   const cups = S.habit.cups;
-  return cups + (cups === 1 ? ' cup' : ' cups') + ' cooked';
+  const amount = ({0.25:'¼', 0.5:'½', 0.75:'¾'})[cups] ?? cups;
+  return amount + (cups > 1 ? ' cups' : ' cup') + ' of cooked ' + S.habit.food;
+}
+function habitMeal() {
+  return S.habit.anchor === 'Snack' ? 'your snack' : S.habit.anchor.toLowerCase();
 }
 function habitReady() {
   return S.habit.anchorChosen && S.habit.foodChosen && S.habit.cups > 0;
@@ -292,16 +296,14 @@ function setupSections(overview) {
       swapsBody += '<div class="data-row overview-estimate"><b>Estimated +'+added+' g fiber</b><div class="mut">If you complete each listed swap once today.'+(estimates.length===swaps.length?'':' Swaps without an estimate are excluded.')+'</div></div>';
     }
   }
-  const cups = S.habit.cups;
-  const portion = ({0.25:'¼',0.5:'½',0.75:'¾'})[cups] ?? cups;
-  const habitBody = '<div class="data-row">When I serve <b>'+esc(S.habit.anchor.toLowerCase())+'</b>, I’ll add <b>'+portion+(cups>1?' cups':' cup')+' of cooked '+esc(S.habit.food)+'</b>.<div class="mut">Estimated +'+habitGain()+' g fiber</div></div>'+
+  const habitBody = '<div class="data-row">When I serve <b>'+esc(habitMeal())+'</b>, I’ll add <b>'+esc(habitServing())+'</b>.<div class="mut">Estimated +'+habitGain()+' g fiber</div></div>'+
     (overview ? '<div class="overview-habit-actions">'+habitShoppingAction()+'</div>' : '');
   return prefSec('Staples',overview?'reviewEdit':'editStaples',staplesBody,overview?0:undefined)+
     prefSec(overview?'Meal plan':'Swaps',overview?'reviewEdit':'editSwaps',swapsBody,overview?1:undefined)+
     prefSec('Habit',overview?'reviewEdit':'editHabit',habitBody,overview?2:undefined);
 }
 function view(){var h="";
-if(S.tab==0){h='<h1>Quick check-in</h1><p class="sub">Choose the foods you eat often. Check in every two weeks.</p>';
+if(S.tab==0){h='<h1>Quick check-in</h1><p class="sub">Pick the foods you usually eat. You’ll review how often you eat them next.</p>';
 h+='<div class="cats" role="group" aria-label="Staple categories">'+[{id:'all',name:'All',icon:CAT_ALL}].concat(CATS).map(function(c){return '<button type="button" class="cat'+(S.cat===c.id?' on':'')+'" data-act="cat" data-id="'+c.id+'" aria-pressed="'+(S.cat===c.id)+'">'+catIcon(c.icon)+c.name+'</button>'}).join('')+'</div>';
 function tiles(list){return '<div class="tiles">'+list.map(function(s){var on=!!S.on[s.id],d=swapData(s.id),k=d?Object.keys(d.options).length:0;return '<button type="button" class="tile'+(on?' on':'')+'" data-act="toggleStaple" data-id="'+s.id+'" aria-pressed="'+on+'"><span class="nm">'+s.name+'</span><small>'+(on?'Added':k?k+' swap options':'Your own')+'</small><span class="tick" aria-hidden="true">'+lineIcon(on?CHECK_ICON:'<path d="M6 12h12m-6-6v12"/>')+'</span></button>'}).join('')+'</div>'}
 var cats=S.cat==='all'?CATS.concat(S.customStaples.length?[{id:'custom',name:'Your own'}]:[]):CATS.filter(function(c){return c.id===S.cat});
@@ -352,7 +354,7 @@ if (S.tab === 2) {
 }
 if (S.tab === STAPLES_SCREEN) {
   const selection = selectedStaples();
-  h = '<h1>Your staples</h1><p class="sub">'+(selection.length ? 'How many times a week do you eat each food?' : 'Choose at least one food to continue.')+'</p>'+
+  h = '<h1>Your staples</h1><p class="sub">'+(selection.length ? 'How many times per week do you usually eat each of these foods?' : 'Choose at least one food to continue.')+'</p>'+
     '<div class="staples-list">'+selection.map(staple => {
       const {id, name} = staple;
       const f = S.freq[id] || 3;
@@ -370,15 +372,15 @@ if (S.tab === STAPLES_SCREEN) {
 if (S.tab === OVERVIEW_SCREEN) {
   h = '<h1>Setup overview</h1><p class="sub">Review your choices, then set a daily reminder.</p><div class="overview-sections">'+setupSections(true)+'</div>';
 }
-if(S.tab==3){const glyph=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';h='<div class="lockscreen" style="--lock-wallpaper:url(\''+(window.FR_LOCK||'')+'\')">'+'<div class="lock-top"><span class="lock-glyph" aria-hidden="true">'+glyph('<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>')+'</span>'+'<span class="lock-date">Friday</span><div class="lock-time">'+esc(S.habit.time)+'</div><h1>Notification preview</h1></div>'+'<div class="lock-actions"><button class="lock-notification" data-act="openToday"><span class="lock-app-icon" aria-hidden="true"><span class="launch-ring"></span></span>'+'<span class="lock-note-body"><strong>FiberRing <span>now</span></strong><p>'+esc(S.habit.anchor)+'time: add '+habitPortion()+' '+esc(S.habit.food)+'!</p><small>Tap to check in</small></span></button>'+'<button class="lock-back" type="button" data-act="back">Back to reminder</button>'+'<div class="lock-quick" aria-hidden="true"><span class="lock-round">'+glyph('<path d="M9 3h6l-1 6h-4zM10 9h4v11a2 2 0 0 1-4 0z"/>')+'</span><span class="lock-round">'+glyph('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')+'</span></div></div></div>'}
+if(S.tab==3){const glyph=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';h='<div class="lockscreen" style="--lock-wallpaper:url(\''+(window.FR_LOCK||'')+'\')">'+'<div class="lock-top"><span class="lock-glyph" aria-hidden="true">'+glyph('<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>')+'</span>'+'<span class="lock-date">Friday</span><div class="lock-time">'+esc(S.habit.time)+'</div><h1>Notification preview</h1></div>'+'<div class="lock-actions"><button class="lock-notification" data-act="openToday"><span class="lock-app-icon" aria-hidden="true"><span class="launch-ring"></span></span>'+'<span class="lock-note-body"><strong>Vibery <span>now</span></strong><p>When you have '+esc(habitMeal())+', add '+esc(habitServing())+'.</p><small>Tap to open Today</small></span></button>'+'<button class="lock-back" type="button" data-act="back">Back to reminder</button>'+'<div class="lock-quick" aria-hidden="true"><span class="lock-round">'+glyph('<path d="M9 3h6l-1 6h-4zM10 9h4v11a2 2 0 0 1-4 0z"/>')+'</span><span class="lock-round">'+glyph('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')+'</span></div></div></div>'}
 if(S.tab==4){
 var amt=habitGain();
 var plan=staples().filter(x=>S.on[x.id]&&S.adopted[x.id]);
-h='<h1>Today</h1><section class="card today-card"><h2 class="card-title">Which swaps did you complete?</h2>'+
+h='<h1>Today</h1><section class="card today-card"><h2 class="card-title">Which swaps did you make today?</h2>'+
 (plan.length ? plan.map(staple=>{
   const gain = swapGain(staple);
   return '<label class="stp today-swap"><input type="checkbox" data-act="completeSwap" data-id="'+staple.id+'"'+(Object.hasOwn(S.completedSwaps, staple.id)?' checked':'')+'><span>'+staple.name+' → '+esc(choice(staple))+'<br><span class="mut">'+(gain===null?'Fiber estimate unavailable':'Estimated +'+gain+' g added fiber')+'</span></span></label>';
-}).join('') : '<p class="mut">Choose a swap in your meal plan first.</p>')+'</section><section class="card today-card"><h2 class="card-title">Did you add your '+esc(S.habit.food)+' to '+esc(S.habit.anchor.toLowerCase())+'?</h2><p class="mut">'+habitPortion()+' · estimated '+amt+' g fiber</p><div class="row"><button class="chip '+(S.habitAnswer==='yes'?'on':'')+'" data-act="yes" aria-pressed="'+(S.habitAnswer==='yes')+'">Yes, +'+amt+' g</button><button class="chip '+(S.habitAnswer==='skip'?'on':'')+'" data-act="skip" aria-pressed="'+(S.habitAnswer==='skip')+'">Skip</button></div><p class="mut" role="status">'+(S.habitAnswer==='skip'?'Skipped. No problem — try again at your next meal.':S.habitAnswer==='yes'?'Habit completed. Your progress is updated.':'')+'</p></section><div class="card row sb today-total"><span>Added fiber today</span><b>'+total()+' of '+GOAL+' g</b></div><button class="btn" data-act="viewProgress">View progress</button>'}
+}).join('') : '<p class="mut">Choose a swap in your meal plan first.</p>')+'</section><section class="card today-card"><h2 class="card-title">Did you add '+esc(habitServing())+' to '+esc(habitMeal())+'?</h2><p class="mut">Estimated +'+amt+' g fiber</p><div class="row"><button class="chip '+(S.habitAnswer==='yes'?'on':'')+'" data-act="yes" aria-pressed="'+(S.habitAnswer==='yes')+'">Yes, +'+amt+' g</button><button class="chip '+(S.habitAnswer==='skip'?'on':'')+'" data-act="skip" aria-pressed="'+(S.habitAnswer==='skip')+'">Skip</button></div><p class="mut" role="status">'+(S.habitAnswer==='skip'?'Skipped for today. Your habit is still in your plan.':S.habitAnswer==='yes'?'Habit completed. Your progress is updated.':'')+'</p></section><div class="card row sb today-total"><span>Added fiber today</span><b>'+total()+' of '+GOAL+' g</b></div><button class="btn" data-act="viewProgress">View progress</button>'}
 if(S.tab==5){h='<h1>Added fiber today</h1><p class="sub">Daily goal: +'+GOAL+' g added fiber.</p>'+ring()+'<div class="note">'+message()+'</div>'+
 '<div class="card divided-list"><div class="row sb data-row"><span>Swaps</span><b>'+((S.swapEntry&&S.swapAnswer==='yes')?S.swapEntry.amount:0)+' g added</b></div><div class="row sb data-row"><span>Habit</span><b>'+((S.habitEntry&&S.habitAnswer==='yes')?S.habitEntry.amount:0)+' g added</b></div></div>'+
 '<button class="btn ghost" data-act="reset">Restart</button>'}
@@ -740,7 +742,7 @@ stapleForm.addEventListener('submit', event => {
 function openReminder(trigger) {
   const setup = S.tab === OVERVIEW_SCREEN;
   el('habit-time').value = (setup ? S.reminderDraft : null) ?? S.habit.time ?? INITIAL.habit.time;
-  el('reminder-description').textContent = 'Choose a time for your '+S.habit.anchor.toLowerCase()+' habit.';
+  el('reminder-description').textContent = 'Choose a time to remind yourself to add ' + habitServing() + ' to ' + habitMeal() + '.';
   el('reminder-submit').textContent = setup ? 'Save & preview notification' : 'Save reminder';
   el('reminder-back').textContent = setup ? 'Back to overview' : 'Cancel';
   if (setup) {
