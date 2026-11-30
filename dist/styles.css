@@ -1082,3 +1082,26 @@ body{line-height:1.6}
 .setup-cta{width:100%;margin-top:8px}
 /* Three tabs now that Shopping is gone. */
 .phone .nav{--nav-columns:3}
+
+/* ==========================================================================
+   One-time tab tour after onboarding: dim the page, highlight one tab,
+   and point a card at it.
+   ========================================================================== */
+.tour-scrim{position:absolute;inset:0;z-index:30;background:rgb(12 20 16 / 50%);animation:scrim-in .2s ease both}
+.tour-scrim[hidden],.tour-card[hidden]{display:none}
+.phone.touring .nav{position:relative;z-index:32}
+.phone.touring .nav button:not(.tour-target){opacity:.4}
+.phone.touring .nav button.tour-target{color:var(--leaf)}
+.tour-card{position:absolute;left:16px;right:16px;bottom:var(--tour-bottom,120px);z-index:33;padding:18px 20px 14px;
+  background:#fff;border-radius:22px;box-shadow:0 16px 40px rgb(12 20 16 / 22%);animation:tour-in .26s var(--motion-arrive) both}
+.tour-card::after{content:'';position:absolute;bottom:-7px;left:calc(var(--tour-x,50%) - 8px);width:16px;height:16px;background:#fff;border-radius:3px;transform:rotate(45deg)}
+.tour-count{margin:0 0 6px;color:var(--mut);font-size:.8125rem}
+#tour-title{margin:0 0 6px;font:500 1.375rem/1.2 'Fraunces',Georgia,serif;color:var(--ink)}
+#tour-title:focus{outline:none}
+#tour-text{margin:0 0 14px;color:var(--ink);line-height:1.55}
+.tour-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tour-actions .link{min-height:44px;padding:0 6px;color:var(--mut)}
+.tour-actions .btn{width:auto;min-height:48px;margin:0;padding:0 28px}
+@keyframes tour-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tour-card,.tour-scrim{animation:none}}
+.replay-tour{display:block;margin:8px auto 0}

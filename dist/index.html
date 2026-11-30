@@ -17,6 +17,16 @@
       <div class="setup-actions" id="setup-actions"></div>
     </footer>
     <nav class="nav" id="nav" aria-label="Primary" hidden></nav>
+    <div class="tour-scrim" id="tour-scrim" hidden></div>
+    <section class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text" hidden>
+      <p class="tour-count" id="tour-count"></p>
+      <h2 id="tour-title" tabindex="-1"></h2>
+      <p id="tour-text"></p>
+      <div class="tour-actions">
+        <button type="button" class="link" data-act="tourSkip">Skip</button>
+        <button type="button" class="btn" data-act="tourNext">Next</button>
+      </div>
+    </section>
     <div class="onboard-scrim" id="onboard-scrim" hidden></div>
     <section class="onboard-sheet" id="onboard-sheet" role="dialog" aria-modal="true" aria-labelledby="onboard-title" aria-describedby="onboard-text" hidden>
       <span class="sheet-grabber" aria-hidden="true"></span>
@@ -54,7 +64,7 @@
         <p class="mut" id="reminder-description"></p>
         <label for="habit-time">Daily reminder time</label>
         <input id="habit-time" type="time" required>
-        <button id="reminder-submit" class="btn" type="submit">Save &amp; preview notification</button>
+        <button id="reminder-submit" class="btn" type="submit">Save &amp; finish setup</button>
         <button id="reminder-back" class="link" type="button" data-act="closeDialog">Back to overview</button>
       </form>
     </dialog>

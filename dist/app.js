@@ -72,6 +72,8 @@ S.staplesReviewed ??= (S.tab >= 1 && S.tab !== STAPLES_SCREEN) || !!S.planConfir
 S.habit.reminderEnabled ??= S.onboarded;
 S.editing = false;
 // Version 1 used screen 9 for reminders and allowed users to skip them.
+// The notification preview screen (3) was removed; land on Today or the overview instead.
+if (S.tab === 3) { if (S.habit.reminderEnabled) { S.onboarded = true; S.tab = 4; } else S.tab = OVERVIEW_SCREEN; }
 if ((!S.onboarded && S.tab === 9) || (!S.habit.reminderEnabled && (S.onboarded || S.tab === 3))) {
   S.onboarded = false;
   S.habitReviewed = true;
@@ -79,12 +81,42 @@ if ((!S.onboarded && S.tab === 9) || (!S.habit.reminderEnabled && (S.onboarded |
   S.reminderDialogOpen = true;
 }
 if (S.onboarded) S.tab = 4;
-else if (![...SETUP_SCREENS, OVERVIEW_SCREEN, 3].includes(S.tab)) S.tab = 0;
+else if (![...SETUP_SCREENS, OVERVIEW_SCREEN].includes(S.tab)) S.tab = 0;
 // First visit: open on the home screen (Today) with an onboarding sheet over it.
 S.setupStarted ??= S.tab !== 0 || !!S.staplesReviewed;
 if (!S.onboarded && !S.setupStarted) S.tab = 4;
 function welcomePending() { return !S.onboarded && !S.setupStarted; }
-let sheetDismissed = false;   // "Not now" on the onboarding sheet, for this visit only
+let sheetDismissed = false;
+// One-time tour of the tab bar, shown the first time Today opens after onboarding.
+const TOUR = [
+  {screen: 4, tab: 0, title: 'Today', text: 'Each day, check off the swaps and habit you did. Your added fiber updates as you go.'},
+  {screen: 5, tab: 1, title: 'Progress', text: 'See how much fiber you’ve added today and how much is left to reach your goal.'},
+  {screen: 6, tab: 2, title: 'Preferences', text: 'Change your staples, meal plan, habit or reminder anytime. You can replay this tour here too.'}
+];
+let tourStep = -1;
+function startTour() { tourStep = 0; goToScreen(TOUR[0].screen); }
+function endTour() { tourStep = -1; S.tourDone = true; goToScreen(4); el('nav').querySelector('[data-id="4"]')?.focus({preventScroll: true}); }
+function applyTour() {
+  const card = el('tour-card'), scrim = el('tour-scrim'), nav = el('nav'), phone = document.querySelector('.phone');
+  const on = tourStep >= 0 && !nav.hidden;
+  const stepChanged = card.dataset.step !== String(on ? tourStep : -1);
+  card.dataset.step = on ? tourStep : -1;
+  card.hidden = scrim.hidden = !on;
+  phone.classList.toggle('touring', on);
+  nav.querySelectorAll('button').forEach((b, i) => b.classList.toggle('tour-target', on && i === TOUR[tourStep]?.tab));
+  if (!on) return;
+  const step = TOUR[tourStep];
+  el('tour-count').textContent = 'Quick tour · ' + (tourStep + 1) + ' of ' + TOUR.length;
+  el('tour-title').textContent = step.title;
+  el('tour-text').textContent = step.text;
+  card.querySelector('[data-act="tourNext"]').textContent = tourStep === TOUR.length - 1 ? 'Got it' : 'Next';
+  // Sit just above the tab bar and point at the highlighted tab (offsets ignore the desktop preview's scale).
+  const tab = nav.querySelectorAll('button')[step.tab];
+  card.style.setProperty('--tour-bottom', (phone.clientHeight - nav.offsetTop + 14) + 'px');
+  card.style.setProperty('--tour-x', (nav.offsetLeft + tab.offsetLeft + tab.offsetWidth / 2 - card.offsetLeft) + 'px');
+  if (stepChanged) requestAnimationFrame(() => el('tour-title').focus({preventScroll: true}));
+}
+   // "Not now" on the onboarding sheet, for this visit only
 // Empty state used on Today, Progress and Preferences until setup is complete.
 function setupEmpty(icon, title, text) {
   return '<section class="card empty-card"><span class="card-icon" aria-hidden="true">'+lineIcon(icon)+'</span><div><h2 class="card-title">'+title+'</h2><p class="mut">'+text+'</p></div></section>';
@@ -370,7 +402,6 @@ if (S.tab === STAPLES_SCREEN) {
 if (S.tab === OVERVIEW_SCREEN) {
   h = '<h1>Your preferences</h1><p class="sub">Review your choices, then set a daily reminder.</p><div class="overview-sections">'+setupSections(true)+'</div>';
 }
-if(S.tab==3){const glyph=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';h='<div class="lockscreen" style="--lock-wallpaper:url(\''+(window.FR_LOCK||'')+'\')">'+'<div class="lock-top"><span class="lock-glyph" aria-hidden="true">'+glyph('<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>')+'</span>'+'<span class="lock-date">Friday</span><div class="lock-time">'+esc(S.habit.time)+'</div><h1>Notification preview</h1></div>'+'<div class="lock-actions"><button class="lock-notification" data-act="openToday"><span class="lock-app-icon" aria-hidden="true"><span class="launch-ring"></span></span>'+'<span class="lock-note-body"><strong>FiberRing <span>now</span></strong><p>When you have '+esc(habitMeal())+', add '+esc(habitServing())+'.</p><small>Tap to open Today</small></span></button>'+'<button class="lock-back" type="button" data-act="back">Back to reminder</button>'+'<div class="lock-quick" aria-hidden="true"><span class="lock-round">'+glyph('<path d="M9 3h6l-1 6h-4zM10 9h4v11a2 2 0 0 1-4 0z"/>')+'</span><span class="lock-round">'+glyph('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')+'</span></div></div></div>'}
 if (S.tab === 4 && !S.onboarded) {
   h = '<h1>Today</h1><p class="sub">Your swaps and habit will show up here.</p>'+
     setupEmpty(CARD_ICONS['Meal plan'], 'No swaps yet', 'Choose a few easy swaps during setup.')+
@@ -399,7 +430,7 @@ if (S.tab === 6 && !S.onboarded) {
 else if(S.tab==6){
 h='<h1>Your preferences</h1><p class="sub">Review your choices and change them anytime.</p><div class="toast">'+S.toast+'</div>'+setupSections(false)+
 prefSec('Reminder','editReminder','<div class="data-row">'+(S.habit.reminderEnabled?'At '+fmtTime(S.habit.time):'Off')+'</div>')+
-'<div class="card row sb goal-card"><span class="card-title"><span class="card-icon" aria-hidden="true">'+lineIcon('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>')+'</span><span>Daily goal</span></span><b>+'+GOAL+' g added fiber</b></div>'}
+'<div class="card row sb goal-card"><span class="card-title"><span class="card-icon" aria-hidden="true">'+lineIcon('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>')+'</span><span>Daily goal</span></span><b>+'+GOAL+' g added fiber</b></div><button type="button" class="link replay-tour" data-act="replayTour">Show app tour</button>'}
 return h}
 function renderSetup() {
   const steps = el('setup-steps');
@@ -493,8 +524,6 @@ if (stepsNode && sc.contains(stepsNode)) sc.before(stepsNode);
 sc.innerHTML = view();
 const sceneKey = {0:'checkin', [STAPLES_SCREEN]:'staples', 1:'swaps', 2:'habit', [OVERVIEW_SCREEN]:'overview', 4:'today', 5:'progress', 6:'prefs'}[S.tab];
 if (sceneKey && window.FR_ART) sc.querySelector(':scope > h1')?.insertAdjacentHTML('beforebegin', window.FR_ART[sceneKey]);
-document.querySelector('.phone').classList.toggle('is-lockscreen',S.tab===3);
-sc.classList.toggle('notification-screen',S.tab===3);
 renderSetup();
 if (!stepsNode.hidden) sc.prepend(stepsNode);
 if(S.onb===0)sc.classList.add('welcome');else sc.classList.remove('welcome');
@@ -517,26 +546,25 @@ if (sheet.hidden === welcome) {
   sheet.hidden = el('onboard-scrim').hidden = !welcome;
   if (welcome) requestAnimationFrame(() => el('onboard-title').focus({preventScroll: true}));
 }
-sc.inert = nav.inert = welcome;
+sc.inert = nav.inert = welcome || tourStep >= 0;
 document.querySelector('.phone').classList.toggle('has-sheet', welcome);
-nav.hidden = !(S.onboarded || preview) || S.editing || S.tab === 3;
-if (nav.hidden) return;
+nav.hidden = !(S.onboarded || preview) || S.editing;
+if (nav.hidden) { applyTour(); return; }
 nav.style.setProperty('--nav-index', PRIMARY_TABS.findIndex(tab => tab.screen === S.tab));
 nav.innerHTML = PRIMARY_TABS.map(({label, screen, icon}) => {
   return '<button type="button" data-act="tab" data-id="'+screen+'"'+(S.tab === screen ? ' class="on" aria-current="page"' : '')+
     '><span class="nav-icon">'+lineIcon(icon)+'</span><span>'+label+'</span></button>';
 }).join('');
+applyTour();
 }
 
 document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,id=b.dataset.id;
 if (a === 'back' && S.tab === STAPLES_SCREEN) goToScreen(0);
 else if (a === 'back') {
-  const previous = S.editing ? 6 : S.tab === 3 || returnToOverview() ? OVERVIEW_SCREEN :
+  const previous = S.editing ? 6 : returnToOverview() ? OVERVIEW_SCREEN :
     S.tab === OVERVIEW_SCREEN ? 2 : SETUP_SCREENS[SETUP_SCREENS.indexOf(S.tab)-1] ?? 0;
-  const reopenReminder = S.tab === 3;
   S.editing = false;
   goToScreen(previous);
-  if (reopenReminder) openReminder(el('setup-next'));
 }
 else if (a === 'setupStep' && !S.editing && SETUP_SCREENS.includes(S.tab) && SETUP_SCREENS[+id] !== undefined && +id <= lastAvailableSetupStep()) {
   goToScreen(SETUP_SCREENS[+id]);
@@ -639,10 +667,12 @@ else if (a === 'adopt') {
   if (S.adopted[id]) animateCheck(a, id);
 }
 else if(a=="hide"){S.planConfirmed=false;S.declined[id]=!S.declined[id];S.adopted[id]=false;render()}
-else if (a === 'openToday' && S.tab === 3 && S.habit.reminderEnabled) {
-  S.onboarded = true;
-  goToScreen(4);
+else if (a === 'tourNext' && tourStep >= 0) {
+  if (tourStep >= TOUR.length - 1) endTour();
+  else { tourStep++; goToScreen(TOUR[tourStep].screen); }
 }
+else if (a === 'tourSkip' && tourStep >= 0) endTour();
+else if (a === 'replayTour') startTour();
 else if(a=="editStaples"||a=="editSwaps"||a=="editHabit"){S.editing=true;goToScreen(a=="editStaples"?0:a=="editSwaps"?1:2)}
 else if ((a === 'openReminder' && S.tab === OVERVIEW_SCREEN && lastAvailableSetupStep() === 4) || (a === 'editReminder' && S.tab === 6)) openReminder(b);
 else if (a === 'viewProgress') goToScreen(5);
@@ -682,6 +712,7 @@ else if(a=="reset"){
   };
   openOpts = {};
   sheetDismissed = false;
+  tourStep = -1;
   swapFormFor = null;
   render.lastTab = undefined;
   render();
@@ -750,7 +781,7 @@ function openReminder(trigger) {
   const setup = S.tab === OVERVIEW_SCREEN;
   el('habit-time').value = (setup ? S.reminderDraft : null) ?? S.habit.time ?? INITIAL.habit.time;
   el('reminder-description').textContent = 'Choose a time to remind yourself to add ' + habitServing() + ' to ' + habitMeal() + '.';
-  el('reminder-submit').textContent = setup ? 'Save & preview notification' : 'Save reminder';
+  el('reminder-submit').textContent = setup ? 'Save & finish setup' : 'Save reminder';
   el('reminder-back').textContent = setup ? 'Back to overview' : 'Cancel';
   if (setup) {
     S.reminderDialogOpen = true;
@@ -767,7 +798,11 @@ el('reminder-form').addEventListener('submit', event => {
   delete S.reminderDraft;
   delete S.reminderDialogOpen;
   reminderDialog.close();
-  if (setup) goToScreen(3);
+  if (setup) {
+    S.onboarded = true;
+    goToScreen(4);
+    if (!S.tourDone) startTour();
+  }
   else {
     S.toast = 'Reminder updated.';
     render();
@@ -864,7 +899,7 @@ if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey
 if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
 var target=e.target;
 if(target instanceof Element && target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="slider"],[role="combobox"],[role="textbox"]'))return;
-if(!launchScreen.hidden||!S.onboarded||S.editing||S.tab===3||document.querySelector('dialog[open]'))return;var order=PRIMARY_TABS.map(tab=>tab.screen),next=order[Math.max(0,Math.min(order.length-1,order.indexOf(S.tab)+(e.key==='ArrowRight'?1:-1)))];
+if(!launchScreen.hidden||!S.onboarded||S.editing||tourStep>=0||document.querySelector('dialog[open]'))return;var order=PRIMARY_TABS.map(tab=>tab.screen),next=order[Math.max(0,Math.min(order.length-1,order.indexOf(S.tab)+(e.key==='ArrowRight'?1:-1)))];
 if(next===S.tab)return;
 e.preventDefault();goToScreen(next);
 });
@@ -1005,6 +1040,7 @@ enhanceSelects(document.getElementById('staple-form'));
 
 // Esc closes the onboarding sheet, like "Not now".
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && tourStep >= 0) { e.preventDefault(); endTour(); return; }
   if (e.key === 'Escape' && !el('onboard-sheet').hidden) {
     e.preventDefault();
     el('onboard-sheet').querySelector('[data-act="dismissWelcome"]').click();
