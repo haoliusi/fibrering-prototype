@@ -72,14 +72,56 @@ S.staplesReviewed ??= (S.tab >= 1 && S.tab !== STAPLES_SCREEN) || !!S.planConfir
 S.habit.reminderEnabled ??= S.onboarded;
 S.editing = false;
 // Version 1 used screen 9 for reminders and allowed users to skip them.
+// The notification preview screen (3) was removed; land on Today or the overview instead.
+if (S.tab === 3) { if (S.habit.reminderEnabled) { S.onboarded = true; S.tab = 4; } else S.tab = OVERVIEW_SCREEN; }
 if ((!S.onboarded && S.tab === 9) || (!S.habit.reminderEnabled && (S.onboarded || S.tab === 3))) {
   S.onboarded = false;
   S.habitReviewed = true;
   S.tab = OVERVIEW_SCREEN;
   S.reminderDialogOpen = true;
 }
+// First visit opens on the home screen (Today) with an onboarding sheet over it.
+// A refresh keeps people where they were: in setup, or browsing the empty states.
+S.setupStarted ??= ![0, 4, 5, 6].includes(S.tab) || !!S.staplesReviewed;
 if (S.onboarded) S.tab = 4;
-else if (![...SETUP_SCREENS, OVERVIEW_SCREEN, 3].includes(S.tab)) S.tab = 0;
+else if (!S.setupStarted) { if (![4, 5, 6].includes(S.tab)) S.tab = 4; }
+else if (![...SETUP_SCREENS, OVERVIEW_SCREEN].includes(S.tab)) S.tab = 0;
+function welcomePending() { return !S.onboarded && !S.setupStarted; }
+// One-time tour of the tab bar, shown the first time Today opens after onboarding.
+const TOUR = [
+  {screen: 4, tab: 0, title: 'Today', text: 'Each day, check off the swaps and habit you did. Your added fiber updates as you go.'},
+  {screen: 5, tab: 1, title: 'Progress', text: 'See how much fiber you’ve added today and how much is left to reach your goal.'},
+  {screen: 6, tab: 2, title: 'Preferences', text: 'Change your staples, meal plan, habit or reminder anytime. You can replay this tour here too.'}
+];
+let tourStep = -1;
+function startTour() { tourStep = 0; goToScreen(TOUR[0].screen); }
+function endTour() { tourStep = -1; S.tourDone = true; goToScreen(4); el('nav').querySelector('[data-id="4"]')?.focus({preventScroll: true}); }
+function applyTour() {
+  const card = el('tour-card'), scrim = el('tour-scrim'), nav = el('nav'), phone = document.querySelector('.phone');
+  const on = tourStep >= 0 && !nav.hidden;
+  const stepChanged = card.dataset.step !== String(on ? tourStep : -1);
+  card.dataset.step = on ? tourStep : -1;
+  card.hidden = scrim.hidden = !on;
+  phone.classList.toggle('touring', on);
+  nav.querySelectorAll('button').forEach((b, i) => b.classList.toggle('tour-target', on && i === TOUR[tourStep]?.tab));
+  if (!on) return;
+  const step = TOUR[tourStep];
+  el('tour-count').textContent = 'Quick tour · ' + (tourStep + 1) + ' of ' + TOUR.length;
+  el('tour-title').textContent = step.title;
+  el('tour-text').textContent = step.text;
+  card.querySelector('[data-act="tourNext"]').textContent = tourStep === TOUR.length - 1 ? 'Got it' : 'Next';
+  // Sit just above the tab bar and point at the highlighted tab (offsets ignore the desktop preview's scale).
+  const tab = nav.querySelectorAll('button')[step.tab];
+  card.style.setProperty('--tour-bottom', (phone.clientHeight - nav.offsetTop + 14) + 'px');
+  card.style.setProperty('--tour-x', (nav.offsetLeft + tab.offsetLeft + tab.offsetWidth / 2 - card.offsetLeft) + 'px');
+  if (stepChanged) requestAnimationFrame(() => el('tour-title').focus({preventScroll: true}));
+}
+   // "Not now" on the onboarding sheet, for this visit only
+// Empty state used on Today, Progress and Preferences until setup is complete.
+function setupEmpty(icon, title, text) {
+  return '<section class="card empty-card"><span class="card-icon" aria-hidden="true">'+lineIcon(icon)+'</span><div><h2 class="card-title">'+title+'</h2><p class="mut">'+text+'</p></div></section>';
+}
+const SETUP_CTA = '<button type="button" class="btn setup-cta" data-act="startSetup">Complete setup</button>';
 S.customStaples=Array.isArray(S.customStaples)?S.customStaples:[];
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function staples(){return STAPLES.concat(S.customStaples.map(x=>({...x,cat:'custom',name:esc(x.name),to:'a higher-fiber alternative'})))}
@@ -117,7 +159,6 @@ const SWAPS = {
 };
 // People can add their own swap when they know its fiber, so it can be tracked.
 S.customSwaps = S.customSwaps && typeof S.customSwaps === 'object' ? S.customSwaps : {};
-S.shop = Array.isArray(S.shop) ? S.shop : [];
 function swapData(id) {
   const base = SWAPS[id], extra = S.customSwaps[id] || {};
   if (base) return {...base, options: {...base.options, ...extra}, custom: Object.keys(extra)};
@@ -157,7 +198,6 @@ const SETUP_LABELS = ['Check-in', 'Staples', 'Swaps', 'Habit'];
 const PRIMARY_TABS = [
   {label: 'Today', screen: 4, icon: '<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2m-6 8 2 2 4-4"/>'},
   {label: 'Progress', screen: 5, icon: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/>'},
-  {label: 'Shopping', screen: 7, icon: '<path d="M3 10h18l-2 8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2l-2-8Zm4 0 4-6m6 6-4-6m-3 10v3m4-3v3"/>'},
   {label: 'Preferences', screen: 6, icon: '<path d="M4 6h8m4 0h4M4 12h2m4 0h10M4 18h10m4 0h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>'}
 ];
 const CHECK_ICON = '<path pathLength="1" d="m5 12 4 4L19 6"/>';
@@ -270,11 +310,6 @@ function prefSec(title, action, body, screen) {
   const icon = CARD_ICONS[title] ? '<span class="card-icon" aria-hidden="true">'+lineIcon(CARD_ICONS[title])+'</span>' : '';
   return '<section class="card settings-card"><div class="row sb settings-heading"><h2 class="card-title">'+icon+'<span>'+title+'</span></h2><button type="button" class="chip" data-act="'+action+'"'+target+popup+' aria-label="Edit '+title.toLowerCase()+'">Edit</button></div>'+body+'</section>';
 }
-function habitShoppingAction() {
-  if (!S.habit.foodChosen) return '';
-  const listed = onShop('habit|'+S.habit.food);
-  return '<button type="button" class="chip'+(listed ? ' on' : '')+'" data-act="shopHabit" aria-pressed="'+listed+'">'+(listed ? 'On shopping list ✓' : 'Add to shopping list')+'</button>';
-}
 function setupSections(overview) {
   const selection = selectedStaples();
   const swaps = selection.filter(staple => S.adopted[staple.id]);
@@ -293,10 +328,9 @@ function setupSections(overview) {
       swapsBody += '<div class="data-row overview-estimate"><b>Estimated +'+added+' g fiber</b><div class="mut">If you complete each listed swap once today.'+(estimates.length===swaps.length?'':' Swaps without an estimate are excluded.')+'</div></div>';
     }
   }
-  const habitBody = '<div class="data-row">When I serve <b>'+esc(habitMeal())+'</b>, I’ll add <b>'+esc(habitServing())+'</b>.<div class="mut">Estimated +'+habitGain()+' g fiber</div></div>'+
-    (overview ? '<div class="overview-habit-actions">'+habitShoppingAction()+'</div>' : '');
+  const habitBody = '<div class="data-row">When I serve <b>'+esc(habitMeal())+'</b>, I’ll add <b>'+esc(habitServing())+'</b>.<div class="mut">Estimated +'+habitGain()+' g fiber</div></div>';
   return prefSec('Staples',overview?'reviewEdit':'editStaples',staplesBody,overview?0:undefined)+
-    prefSec(overview?'Meal plan':'Swaps',overview?'reviewEdit':'editSwaps',swapsBody,overview?1:undefined)+
+    prefSec('Meal plan',overview?'reviewEdit':'editSwaps',swapsBody,overview?1:undefined)+
     prefSec('Habit',overview?'reviewEdit':'editHabit',habitBody,overview?2:undefined);
 }
 function view(){var h="";
@@ -323,9 +357,8 @@ h+='<form class="swap-form" data-id="'+s.id+'"><b>Your own swap</b><p class="mut
 (needBase?'<label for="sw-base-'+s.id+'">Fiber in your usual '+s.name.toLowerCase()+' (g per serving)</label><input id="sw-base-'+s.id+'" name="base" type="number" inputmode="decimal" min="0" max="100" step="any" required>':'')+
 '<label for="sw-fib-'+s.id+'">Fiber in the swap (g per '+(d?d.portion:'serving')+')</label><input id="sw-fib-'+s.id+'" name="fib" type="number" inputmode="decimal" min="0.1" max="100" step="any" required>'+(d?'<p class="mut" style="margin:6px 0 0">Your usual '+s.name.toLowerCase()+' has about '+roundFiber(d.original)+' g.</p>':'')+
 '<div class="staple-actions"><button class="btn ghost" type="button" data-act="swapForm" data-id="">Cancel</button><button class="btn" type="submit">Add swap</button></div></form>'}
-var cur2=d?choice(s):null,listed=cur2&&onShop('swap|'+s.id+'|'+cur2);
-h+=(d?'<div class="row swap-actions"><button class="btn swap-plan" type="button" data-act="adopt" data-id="'+s.id+'" aria-pressed="'+!!a+'" aria-label="'+(a?'Added to meal plan':'Add to meal plan')+'"><span class="swap-plan-labels" aria-hidden="true"><span class="swap-plan-idle">Add to meal plan</span><span class="swap-plan-added">'+lineIcon(CHECK_ICON)+'Added to meal plan</span></span></button><button class="chip'+(listed?' on':'')+'" data-act="shopSwap" data-id="'+s.id+'" aria-pressed="'+!!listed+'">'+(listed?'On shopping list ✓':'Add to shopping list')+'</button></div>':'')+'</section>'});
-h+=shopNote()+'<button class="sources-trigger" type="button" data-act="openSources" aria-haspopup="dialog" aria-controls="sources-dialog">Portion sizes &amp; sources'+lineIcon(INFO_ICON)+'</button>'}
+h+=(d?'<div class="row swap-actions"><button class="btn swap-plan" type="button" data-act="adopt" data-id="'+s.id+'" aria-pressed="'+!!a+'" aria-label="'+(a?'Added to meal plan':'Add to meal plan')+'"><span class="swap-plan-labels" aria-hidden="true"><span class="swap-plan-idle">Add to meal plan</span><span class="swap-plan-added">'+lineIcon(CHECK_ICON)+'Added to meal plan</span></span></button></div>':'')+'</section>'});
+h+='<button class="sources-trigger" type="button" data-act="openSources" aria-haspopup="dialog" aria-controls="sources-dialog">Portion sizes &amp; sources'+lineIcon(INFO_ICON)+'</button>'}
 if (S.tab === 2) {
   const hb = S.habit;
   const foodOptions = Object.keys({...S.customFoods, ...FOODS});
@@ -347,7 +380,7 @@ if (S.tab === 2) {
       <label for="habit-cups" class="mut habit-portion">Portion (cups, cooked)</label>
       <input id="habit-cups" data-act="habitCups" type="number" inputmode="decimal" min="0.01" step="any" value="${esc(hb.cups || '')}">
     </div>
-    ${S.editing ? habitShoppingAction()+shopNote() : ''}`;
+    `;
 }
 if (S.tab === STAPLES_SCREEN) {
   const selection = selectedStaples();
@@ -367,10 +400,15 @@ if (S.tab === STAPLES_SCREEN) {
     }).join('')+'</div><button type="button" class="link keep-choosing" id="keep-choosing" data-act="back">Keep choosing foods</button>';
 }
 if (S.tab === OVERVIEW_SCREEN) {
-  h = '<h1>Setup overview</h1><p class="sub">Review your choices, then set a daily reminder.</p><div class="overview-sections">'+setupSections(true)+'</div>';
+  h = '<h1>Your preferences</h1><p class="sub">Review your choices, then set a daily reminder.</p><div class="overview-sections">'+setupSections(true)+'</div>';
 }
-if(S.tab==3){const glyph=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';h='<div class="lockscreen" style="--lock-wallpaper:url(\''+(window.FR_LOCK||'')+'\')">'+'<div class="lock-top"><span class="lock-glyph" aria-hidden="true">'+glyph('<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>')+'</span>'+'<span class="lock-date">Friday</span><div class="lock-time">'+esc(S.habit.time)+'</div><h1>Notification preview</h1></div>'+'<div class="lock-actions"><button class="lock-notification" data-act="openToday"><span class="lock-app-icon" aria-hidden="true"><span class="launch-ring"></span></span>'+'<span class="lock-note-body"><strong>Vibery <span>now</span></strong><p>When you have '+esc(habitMeal())+', add '+esc(habitServing())+'.</p><small>Tap to open Today</small></span></button>'+'<button class="lock-back" type="button" data-act="back">Back to reminder</button>'+'<div class="lock-quick" aria-hidden="true"><span class="lock-round">'+glyph('<path d="M9 3h6l-1 6h-4zM10 9h4v11a2 2 0 0 1-4 0z"/>')+'</span><span class="lock-round">'+glyph('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')+'</span></div></div></div>'}
-if(S.tab==4){
+if (S.tab === 4 && !S.onboarded) {
+  h = '<h1>Today</h1><p class="sub">Your swaps and habit will show up here.</p>'+
+    setupEmpty(CARD_ICONS['Meal plan'], 'No swaps yet', 'Choose a few easy swaps during setup.')+
+    setupEmpty(CARD_ICONS['Habit'], 'No habit yet', 'Pair a small fiber boost with a meal you already eat.')+
+    SETUP_CTA;
+}
+else if(S.tab==4){
 var amt=habitGain();
 var plan=staples().filter(x=>S.on[x.id]&&S.adopted[x.id]);
 h='<h1>Today</h1><section class="card today-card"><h2 class="card-title">Which swaps did you make today?</h2>'+
@@ -378,30 +416,22 @@ h='<h1>Today</h1><section class="card today-card"><h2 class="card-title">Which s
   const gain = swapGain(staple);
   return '<label class="stp today-swap"><input type="checkbox" data-act="completeSwap" data-id="'+staple.id+'"'+(Object.hasOwn(S.completedSwaps, staple.id)?' checked':'')+'><span>'+staple.name+' → '+esc(choice(staple))+'<br><span class="mut">'+(gain===null?'Fiber estimate unavailable':'Estimated +'+gain+' g added fiber')+'</span></span></label>';
 }).join('') : '<p class="mut">Choose a swap in your meal plan first.</p>')+'</section><section class="card today-card"><h2 class="card-title">Did you add '+esc(habitServing())+' to '+esc(habitMeal())+'?</h2><p class="mut">Estimated +'+amt+' g fiber</p><div class="row"><button class="chip '+(S.habitAnswer==='yes'?'on':'')+'" data-act="yes" aria-pressed="'+(S.habitAnswer==='yes')+'">Yes, +'+amt+' g</button><button class="chip '+(S.habitAnswer==='skip'?'on':'')+'" data-act="skip" aria-pressed="'+(S.habitAnswer==='skip')+'">Skip</button></div><p class="mut" role="status">'+(S.habitAnswer==='skip'?'Skipped for today. Your habit is still in your plan.':S.habitAnswer==='yes'?'Habit completed. Your progress is updated.':'')+'</p></section><div class="card row sb today-total"><span>Added fiber today</span><b>'+total()+' of '+GOAL+' g</b></div><button class="btn" data-act="viewProgress">View progress</button>'}
-if(S.tab==5){h='<h1>Added fiber today</h1><p class="sub">Daily goal: +'+GOAL+' g added fiber.</p>'+ring()+'<div class="note">'+message()+'</div>'+
+if (S.tab === 5 && !S.onboarded) {
+  h = '<h1>Added fiber today</h1><p class="sub">Daily goal: +'+GOAL+' g added fiber.</p>'+
+    setupEmpty('<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/>', 'No fiber logged yet', 'Finish setup to start tracking your swaps and habit.')+SETUP_CTA;
+}
+else if(S.tab==5){h='<h1>Added fiber today</h1><p class="sub">Daily goal: +'+GOAL+' g added fiber.</p>'+ring()+'<div class="note">'+message()+'</div>'+
 '<div class="card divided-list"><div class="row sb data-row"><span>Swaps</span><b>'+((S.swapEntry&&S.swapAnswer==='yes')?S.swapEntry.amount:0)+' g added</b></div><div class="row sb data-row"><span>Habit</span><b>'+((S.habitEntry&&S.habitAnswer==='yes')?S.habitEntry.amount:0)+' g added</b></div></div>'+
 '<button class="btn ghost" data-act="reset">Restart</button>'}
-if(S.tab==6){
-h='<h1>Preferences</h1><p class="sub">What you chose during setup. Change any of it anytime.</p><div class="toast">'+S.toast+'</div>'+setupSections(false)+
+if (S.tab === 6 && !S.onboarded) {
+  h = '<h1>Your preferences</h1><p class="sub">Review your choices and change them anytime.</p>'+
+    setupEmpty(CARD_ICONS['Staples'], 'Nothing set up yet', 'Your staples, meal plan, habit and reminder will appear here after setup.')+SETUP_CTA;
+}
+else if(S.tab==6){
+h='<h1>Your preferences</h1><p class="sub">Review your choices and change them anytime.</p><div class="toast">'+S.toast+'</div>'+setupSections(false)+
 prefSec('Reminder','editReminder','<div class="data-row">'+(S.habit.reminderEnabled?'At '+fmtTime(S.habit.time):'Off')+'</div>')+
-'<div class="card row sb goal-card"><span class="card-title"><span class="card-icon" aria-hidden="true">'+lineIcon('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>')+'</span><span>Daily goal</span></span><b>+'+GOAL+' g added fiber</b></div>'}
-if(S.tab==7)h=shoppingView();
+'<div class="card row sb goal-card"><span class="card-title"><span class="card-icon" aria-hidden="true">'+lineIcon('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>')+'</span><span>Daily goal</span></span><b>+'+GOAL+' g added fiber</b></div><button type="button" class="link replay-tour" data-act="replayTour">Show app tour</button>'}
 return h}
-function onShop(key){return S.shop.some(function(x){return x.key===key})}
-function shopNote(){var k=S.shop.length;return k?'<p class="mut shop-note">'+k+' item'+(k===1?'':'s')+' on your shopping list. '+(S.onboarded?'Open the Shopping tab to see it.':'You’ll find it in the Shopping tab once setup is done.')+'</p>':''}
-function num(v){return String(Math.round(v*100)/100)}
-function shopItem(it){
-  if(it.kind==='habit'){var c=it.food===S.habit.food&&S.habit.cups>0?S.habit.cups:it.cups;return {name:it.food.charAt(0).toUpperCase()+it.food.slice(1),qty:num(c*7)+' cups cooked for the week · '+num(c)+(c===1?' cup':' cups')+' a day',group:'For your habit'}}
-  var st=staples().find(function(x){return x.id===it.staple}),n=st&&S.on[st.id]?(S.freq[st.id]||3):it.freq,d=swapData(it.staple),cat=st?(CATS.find(function(c){return c.id===st.cat})||{name:'Your own'}).name:'Your own';
-  return {name:esc(it.opt),qty:n+(n===1?' serving':' servings')+' for the week'+(d?' · '+d.portion+' each':'')+(st?' · replaces '+st.name.toLowerCase():''),group:cat}}
-function shoppingView(){var h='<h1>Shopping list</h1><p class="sub">Buy ahead so your swaps and habit are easy. Amounts cover one week.</p>';
-  if(!S.shop.length)return h+'<div class="note">Your list is empty. Add items from your swaps or your habit.</div><button class="btn" data-act="editSwaps">Go to swaps</button><button class="btn ghost" data-act="editHabit">Go to habit</button>';
-  var groups={},order=CATS.map(function(c){return c.name}).concat(['Your own','For your habit']);
-  S.shop.forEach(function(it){var v=shopItem(it);(groups[v.group]=groups[v.group]||[]).push([it,v])});
-  var left=S.shop.filter(function(x){return !x.bought}).length,got=S.shop.length-left;
-  h+='<p class="picked"><b>'+left+' to buy</b>'+(got?' · '+got+' bought':'')+'</p>';
-  order.filter(function(g){return groups[g]}).forEach(function(g){h+='<h2 class="grp">'+g+'</h2><div class="card shop">'+groups[g].map(function(p){var it=p[0],v=p[1];return '<div class="shop-item'+(it.bought?' got':'')+'"><label><input type="checkbox" data-act="bought" data-key="'+esc(it.key)+'"'+(it.bought?' checked':'')+'><span><span class="nm">'+v.name+'</span><span class="mut">'+v.qty+'</span></span></label><button type="button" class="rm" data-act="unshop" data-key="'+esc(it.key)+'" aria-label="Remove '+v.name+' from the list">×</button></div>'}).join('')+'</div>'});
-  return h+(got?'<button class="btn ghost" data-act="clearBought">Clear bought items ('+got+')</button>':'')}
 function renderSetup() {
   const steps = el('setup-steps');
   const footer = el('setup-footer');
@@ -492,10 +522,8 @@ render.lastTab = S.tab;
 const stepsNode = document.getElementById('setup-steps');
 if (stepsNode && sc.contains(stepsNode)) sc.before(stepsNode);
 sc.innerHTML = view();
-const sceneKey = {0:'checkin', [STAPLES_SCREEN]:'staples', 1:'swaps', 2:'habit', [OVERVIEW_SCREEN]:'overview', 4:'today', 5:'progress', 6:'prefs', 7:'shopping'}[S.tab];
+const sceneKey = {0:'checkin', [STAPLES_SCREEN]:'staples', 1:'swaps', 2:'habit', [OVERVIEW_SCREEN]:'overview', 4:'today', 5:'progress', 6:'prefs'}[S.tab];
 if (sceneKey && window.FR_ART) sc.querySelector(':scope > h1')?.insertAdjacentHTML('beforebegin', window.FR_ART[sceneKey]);
-document.querySelector('.phone').classList.toggle('is-lockscreen',S.tab===3);
-sc.classList.toggle('notification-screen',S.tab===3);
 renderSetup();
 if (!stepsNode.hidden) sc.prepend(stepsNode);
 if(S.onb===0)sc.classList.add('welcome');else sc.classList.remove('welcome');
@@ -511,27 +539,32 @@ if (active?.dataset.act) {
   next?.focus({preventScroll: true});
 }
 const nav = el('nav');
-nav.hidden = !S.onboarded || S.editing || S.tab === 3;
-if (nav.hidden) return;
+const preview = welcomePending();                 // browsing before setup: empty states + nav
+const welcome = preview && !S.welcomeDismissed && S.tab === 4;
+const sheet = el('onboard-sheet');
+if (sheet.hidden === welcome) {
+  sheet.hidden = el('onboard-scrim').hidden = !welcome;
+  if (welcome) requestAnimationFrame(() => el('onboard-title').focus({preventScroll: true}));
+}
+sc.inert = nav.inert = welcome || tourStep >= 0;
+document.querySelector('.phone').classList.toggle('has-sheet', welcome);
+nav.hidden = !(S.onboarded || preview) || S.editing;
+if (nav.hidden) { applyTour(); return; }
 nav.style.setProperty('--nav-index', PRIMARY_TABS.findIndex(tab => tab.screen === S.tab));
-const itemsToBuy = S.shop.filter(item => !item.bought).length;
 nav.innerHTML = PRIMARY_TABS.map(({label, screen, icon}) => {
-  const count = label === 'Shopping' ? itemsToBuy : 0;
   return '<button type="button" data-act="tab" data-id="'+screen+'"'+(S.tab === screen ? ' class="on" aria-current="page"' : '')+
-    (count ? ' aria-label="Shopping, '+count+' to buy"' : '')+'><span class="nav-icon">'+lineIcon(icon)+
-    (count ? '<span class="badge" aria-hidden="true">'+count+'</span>' : '')+'</span><span>'+label+'</span></button>';
+    '><span class="nav-icon">'+lineIcon(icon)+'</span><span>'+label+'</span></button>';
 }).join('');
+applyTour();
 }
 
 document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,id=b.dataset.id;
 if (a === 'back' && S.tab === STAPLES_SCREEN) goToScreen(0);
 else if (a === 'back') {
-  const previous = S.editing ? 6 : S.tab === 3 || returnToOverview() ? OVERVIEW_SCREEN :
+  const previous = S.editing ? 6 : returnToOverview() ? OVERVIEW_SCREEN :
     S.tab === OVERVIEW_SCREEN ? 2 : SETUP_SCREENS[SETUP_SCREENS.indexOf(S.tab)-1] ?? 0;
-  const reopenReminder = S.tab === 3;
   S.editing = false;
   goToScreen(previous);
-  if (reopenReminder) openReminder(el('setup-next'));
 }
 else if (a === 'setupStep' && !S.editing && SETUP_SCREENS.includes(S.tab) && SETUP_SCREENS[+id] !== undefined && +id <= lastAvailableSetupStep()) {
   goToScreen(SETUP_SCREENS[+id]);
@@ -539,6 +572,15 @@ else if (a === 'setupStep' && !S.editing && SETUP_SCREENS.includes(S.tab) && SET
 else if (a === 'reviewEdit' && S.tab === OVERVIEW_SCREEN && [0, 1, 2].includes(+id)) {
   S.returnToOverview = true;
   goToScreen(+id);
+}
+else if (a === 'startSetup') {
+  S.setupStarted = true;
+  goToScreen(0);
+}
+else if (a === 'dismissWelcome') {
+  S.welcomeDismissed = true;   // saved, so a refresh doesn't reopen the sheet
+  render();
+  el('scr').querySelector('.setup-cta')?.focus({preventScroll: true});
 }
 else if (a === 'reviewStaples' && selectedStaples().length) goToScreen(STAPLES_SCREEN);
 else if (a === 'openStaple' && !stapleDialog.open) {
@@ -586,15 +628,11 @@ else if (a === 'freqStep') {
 }
 else if(a=="moreOpts"){openOpts[id]=!openOpts[id];if(!openOpts[id]&&swapFormFor===id)swapFormFor=null;render()}
 else if(a=="swapForm"){swapFormFor=id||null;render();if(id){var f=document.querySelector('.swap-form input');if(f)f.focus()}}
-else if(a=="shopSwap"){var st=staples().find(function(x){return x.id===id}),o2=st&&swapData(id)?choice(st):null;if(!o2)return;var key='swap|'+id+'|'+o2;if(onShop(key))S.shop=S.shop.filter(function(x){return x.key!==key});else S.shop.push({key:key,kind:'swap',staple:id,opt:o2,freq:S.freq[id]||3,bought:false});render()}
-else if(a=="shopHabit"){if(!S.habit.foodChosen)return;var hk='habit|'+S.habit.food;if(onShop(hk))S.shop=S.shop.filter(function(x){return x.key!==hk});else S.shop.push({key:hk,kind:'habit',food:S.habit.food,cups:S.habit.cups>0?S.habit.cups:0.5,bought:false});render()}
 else if(a=="removeSwap"){var ro=b.dataset.opt,mineSw=S.customSwaps[id];if(!mineSw||!Object.hasOwn(mineSw,ro))return;if(!confirm('Remove "'+ro+'" from your swaps?'))return;
   var wasChosen=choice({id:id})===ro;delete mineSw[ro];if(!Object.keys(mineSw).length)delete S.customSwaps[id];
   if(wasChosen){clearSwap(id);delete S.swapChoices[id];S.planConfirmed=false}
   if(!swapData(id)){S.adopted[id]=false;clearSwap(id)}
-  S.shop=S.shop.filter(function(x){return x.key!=='swap|'+id+'|'+ro});S.toast='';render()}
-else if(a=="unshop"){S.shop=S.shop.filter(function(x){return x.key!==b.dataset.key});render()}
-else if(a=="clearBought"){S.shop=S.shop.filter(function(x){return !x.bought});render()}
+  S.toast='';render()}
 else if(a=="pickSwap"){var o=b.dataset.opt,sd=swapData(id);if(!sd||!Object.hasOwn(sd.options,o)||choice({id:id})===o)return;clearSwap(id);S.planConfirmed=false;S.swapChoices[id]=o;S.declined[id]=false;render();playMotion(el('scr').querySelector('.opt.on[data-id="'+CSS.escape(id)+'"] .rad'),[{transform:'scale(.7)'},{transform:'scale(1.15)',offset:.6},{transform:'none'}],220)}
 
 else if(a=="undo"){var prev=S.history.pop();if(prev)Object.assign(S,prev);S.toast="Last entry undone.";render()}
@@ -629,10 +667,12 @@ else if (a === 'adopt') {
   if (S.adopted[id]) animateCheck(a, id);
 }
 else if(a=="hide"){S.planConfirmed=false;S.declined[id]=!S.declined[id];S.adopted[id]=false;render()}
-else if (a === 'openToday' && S.tab === 3 && S.habit.reminderEnabled) {
-  S.onboarded = true;
-  goToScreen(4);
+else if (a === 'tourNext' && tourStep >= 0) {
+  if (tourStep >= TOUR.length - 1) endTour();
+  else { tourStep++; goToScreen(TOUR[tourStep].screen); }
 }
+else if (a === 'tourSkip' && tourStep >= 0) endTour();
+else if (a === 'replayTour') startTour();
 else if(a=="editStaples"||a=="editSwaps"||a=="editHabit"){S.editing=true;goToScreen(a=="editStaples"?0:a=="editSwaps"?1:2)}
 else if ((a === 'openReminder' && S.tab === OVERVIEW_SCREEN && lastAvailableSetupStep() === 4) || (a === 'editReminder' && S.tab === 6)) openReminder(b);
 else if (a === 'viewProgress') goToScreen(5);
@@ -662,15 +702,16 @@ else if(a=="reset"){
   S = {
     ...JSON.parse(JSON.stringify(INITIAL)),
     onb: 3,
+    tab: 4,
     onboarded: false,
     customStaples: [],
     swapChoices: {},
     declined: {},
     completedSwaps: {},
-    customSwaps: {},
-    shop: []
+    customSwaps: {}
   };
   openOpts = {};
+  tourStep = -1;
   swapFormFor = null;
   render.lastTab = undefined;
   render();
@@ -681,7 +722,6 @@ document.addEventListener("input",function(e){var t=e.target,a=t.dataset.act;if(
 document.addEventListener("change",function(e){var t=e.target,a=t.dataset.act;if(a=="ready"||a=="conf"){render();return}if(!a)return;
 if(a=="habitCups")return;
 if(a=="completeSwap"){recordSwap(t.dataset.id,t.checked);return}
-if(a=="bought"){var it=S.shop.find(function(x){return x.key===t.dataset.key});if(it)it.bought=t.checked;render();return}
 if(a=="swapChoice"){clearSwap(t.dataset.id);S.planConfirmed=false;S.swapChoices[t.dataset.id]=t.value;S.declined[t.dataset.id]=false}
 else if(a=="stp"){S.on[t.dataset.id]=t.checked;if(!t.checked)clearSwap(t.dataset.id)}else if(a=="freq"){S.freq[t.dataset.id]=+t.value;render();return}
 else if(a=="anchor"){S.habit.anchor=t.value;S.habit.anchorChosen=!!t.value}else if(a=="food"){S.habit.food=t.value;S.habit.foodChosen=!!t.value}
@@ -740,7 +780,7 @@ function openReminder(trigger) {
   const setup = S.tab === OVERVIEW_SCREEN;
   el('habit-time').value = (setup ? S.reminderDraft : null) ?? S.habit.time ?? INITIAL.habit.time;
   el('reminder-description').textContent = 'Choose a time to remind yourself to add ' + habitServing() + ' to ' + habitMeal() + '.';
-  el('reminder-submit').textContent = setup ? 'Save & preview notification' : 'Save reminder';
+  el('reminder-submit').textContent = setup ? 'Save & finish setup' : 'Save reminder';
   el('reminder-back').textContent = setup ? 'Back to overview' : 'Cancel';
   if (setup) {
     S.reminderDialogOpen = true;
@@ -757,7 +797,11 @@ el('reminder-form').addEventListener('submit', event => {
   delete S.reminderDraft;
   delete S.reminderDialogOpen;
   reminderDialog.close();
-  if (setup) goToScreen(3);
+  if (setup) {
+    S.onboarded = true;
+    goToScreen(4);
+    if (!S.tourDone) startTour();
+  }
   else {
     S.toast = 'Reminder updated.';
     render();
@@ -854,7 +898,7 @@ if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey
 if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
 var target=e.target;
 if(target instanceof Element && target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="slider"],[role="combobox"],[role="textbox"]'))return;
-if(!launchScreen.hidden||!S.onboarded||S.editing||S.tab===3||document.querySelector('dialog[open]'))return;var order=PRIMARY_TABS.map(tab=>tab.screen),next=order[Math.max(0,Math.min(order.length-1,order.indexOf(S.tab)+(e.key==='ArrowRight'?1:-1)))];
+if(!launchScreen.hidden||!S.onboarded||S.editing||tourStep>=0||document.querySelector('dialog[open]'))return;var order=PRIMARY_TABS.map(tab=>tab.screen),next=order[Math.max(0,Math.min(order.length-1,order.indexOf(S.tab)+(e.key==='ArrowRight'?1:-1)))];
 if(next===S.tab)return;
 e.preventDefault();goToScreen(next);
 });
@@ -992,3 +1036,12 @@ document.addEventListener('pointerdown', e => {
   document.querySelectorAll('.dd.open').forEach(w => { if (!w.contains(e.target)) closeDropdown(w); });
 });
 enhanceSelects(document.getElementById('staple-form'));
+
+// Esc closes the onboarding sheet, like "Not now".
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && tourStep >= 0) { e.preventDefault(); endTour(); return; }
+  if (e.key === 'Escape' && !el('onboard-sheet').hidden) {
+    e.preventDefault();
+    el('onboard-sheet').querySelector('[data-act="dismissWelcome"]').click();
+  }
+});
