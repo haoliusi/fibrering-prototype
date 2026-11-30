@@ -80,13 +80,13 @@ if ((!S.onboarded && S.tab === 9) || (!S.habit.reminderEnabled && (S.onboarded |
   S.tab = OVERVIEW_SCREEN;
   S.reminderDialogOpen = true;
 }
+// First visit opens on the home screen (Today) with an onboarding sheet over it.
+// A refresh keeps people where they were: in setup, or browsing the empty states.
+S.setupStarted ??= ![0, 4, 5, 6].includes(S.tab) || !!S.staplesReviewed;
 if (S.onboarded) S.tab = 4;
+else if (!S.setupStarted) { if (![4, 5, 6].includes(S.tab)) S.tab = 4; }
 else if (![...SETUP_SCREENS, OVERVIEW_SCREEN].includes(S.tab)) S.tab = 0;
-// First visit: open on the home screen (Today) with an onboarding sheet over it.
-S.setupStarted ??= S.tab !== 0 || !!S.staplesReviewed;
-if (!S.onboarded && !S.setupStarted) S.tab = 4;
 function welcomePending() { return !S.onboarded && !S.setupStarted; }
-let sheetDismissed = false;
 // One-time tour of the tab bar, shown the first time Today opens after onboarding.
 const TOUR = [
   {screen: 4, tab: 0, title: 'Today', text: 'Each day, check off the swaps and habit you did. Your added fiber updates as you go.'},
@@ -540,7 +540,7 @@ if (active?.dataset.act) {
 }
 const nav = el('nav');
 const preview = welcomePending();                 // browsing before setup: empty states + nav
-const welcome = preview && !sheetDismissed && S.tab === 4;
+const welcome = preview && !S.welcomeDismissed && S.tab === 4;
 const sheet = el('onboard-sheet');
 if (sheet.hidden === welcome) {
   sheet.hidden = el('onboard-scrim').hidden = !welcome;
@@ -578,7 +578,7 @@ else if (a === 'startSetup') {
   goToScreen(0);
 }
 else if (a === 'dismissWelcome') {
-  sheetDismissed = true;
+  S.welcomeDismissed = true;   // saved, so a refresh doesn't reopen the sheet
   render();
   el('scr').querySelector('.setup-cta')?.focus({preventScroll: true});
 }
@@ -711,7 +711,6 @@ else if(a=="reset"){
     customSwaps: {}
   };
   openOpts = {};
-  sheetDismissed = false;
   tourStep = -1;
   swapFormFor = null;
   render.lastTab = undefined;
