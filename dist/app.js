@@ -3,7 +3,7 @@ var MEALS=["Breakfast","Lunch","Dinner","Snack"];
 var CATS=[
 {id:"grains",name:"Grains",icon:'<path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 8c1-2 3-2 4-4m1 4c1-1.5 2.5-2 4-2"/>'},
 {id:"breads",name:"Breads",icon:'<path d="M6 20v-9a4 4 0 0 1-2-3.5C4 4 8 3.5 12 3.5S20 4 20 7.5a4 4 0 0 1-2 3.5v9Z"/>'},
-{id:"breakfast",name:"Breakfast",icon:'<path d="M4 9h13v5a6 6 0 0 1-12 0Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3m4-3v3"/>'},
+{id:"breakfast",name:"Breakfast foods",icon:'<path d="M4 9h13v5a6 6 0 0 1-12 0Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3m4-3v3"/>'},
 {id:"pasta",name:"Pasta",icon:'<path d="M4 7c2-2 4 2 6 0s4 2 6 0 3-1 4 0M4 12c2-2 4 2 6 0s4 2 6 0 3-1 4 0M4 17c2-2 4 2 6 0s4 2 6 0 3-1 4 0"/>'},
 {id:"snacks",name:"Snacks",icon:'<path d="M6 10h12l-2 11H8Z"/><path d="M7 10a2.5 2.5 0 0 1 3-4 2.5 2.5 0 0 1 4 0 2.5 2.5 0 0 1 3 4"/>'},
 {id:"sides",name:"Sides & drinks",icon:'<path d="M20 4C9 3 3 10 7 16s14 2 13-12ZM5 21l10-11"/>'}];
@@ -244,16 +244,13 @@ function goToScreen(screen, toast = '') {
 }
 function el(id){return document.getElementById(id)}
 function total(){return MEALS.reduce(function(a,m){return Math.round((a+S.fib[m])*10)/10},0)}
-function upcoming(){return MEALS.filter(function(m){return !S.done[m]})}
 function ring(){var t=total(),p=Math.min(t/GOAL,1),c=2*Math.PI*66;
 return '<svg class="ring" width="170" height="170" viewBox="0 0 170 170" role="img" aria-label="'+t+' of '+GOAL+' grams of added fiber today"><circle cx="85" cy="85" r="66" fill="none" stroke="var(--track)" stroke-width="14"/>'+(p>0?'<circle cx="85" cy="85" r="66" fill="none" stroke="var(--coral)" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 85 85)"/>':'')+'<text x="85" y="88" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="30" fill="var(--ink)">'+t+' g</text><text x="85" y="108" text-anchor="middle" font-size="12" fill="var(--mut)">of '+GOAL+' g added</text></svg>'}
-function message(){var t=total(),rem=Math.round((GOAL-t)*10)/10,up=upcoming();
-if(rem<=0)return "Goal reached for today. Nice work.";
-if(!up.length)return "All meals logged. You are "+rem+" g short today, and tomorrow starts fresh.";
-var each=Math.ceil(rem/up.length),lead=S.last?(S.last.amt>0?S.last.amt+" g logged at "+S.last.meal.toLowerCase()+". ":S.last.meal+" skipped. "):"";
-var s=lead+rem+" g of added fiber left, split evenly across "+up.join(" and ").toLowerCase()+" (about "+each+" g each).";
-if(each>15)s+=" That is a big gap. Aim for a bit extra at your next meal and let the rest go.";
-return s}
+function message() {
+  const remaining = roundFiber(GOAL - total());
+  if (remaining <= 0) return 'Goal reached for today. Nice work.';
+  return remaining + ' g to go toward today’s added fiber goal.';
+}
 function log(meal,amt,txt,habit){
 S.history.push({fib:{...S.fib},done:{...S.done},last:S.last,habitLogged:S.habitLogged,habitAnswer:S.habitAnswer,habitEntry:S.habitEntry,swapAnswer:S.swapAnswer,swapEntry:S.swapEntry});
 S.fib[meal]+=amt;S.done[meal]=true;S.last={meal:meal,amt:amt};if(habit)S.habitLogged=true;S.toast=txt;render()
