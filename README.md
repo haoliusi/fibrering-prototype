@@ -1,4 +1,4 @@
-# Vibery
+# FiberRing
 
 A gentle, interactive prototype for building everyday fiber habits. Plain HTML, CSS and JavaScript, with no build step and no dependencies.
 
@@ -14,9 +14,11 @@ Then visit http://localhost:4173.
 
 ## Flow
 
+**First launch:** the app opens on Today with the tab bar dimmed and a bottom sheet asking people to set up their plan. **Start setup** begins onboarding; **Not now** (or Esc) closes the sheet, and Today, Progress and Preferences show empty states with a **Complete setup** button until onboarding is done.
+
 **Onboarding (once):** Check-in (select foods, then confirm weekly frequencies on the **Your staples** screen) → Swaps (choose alternatives for the meal plan) → Habit (choose a meal, food, and portion) → Setup overview (review or edit all three choices) → set a required daily reminder in an overlay → open the notification preview to reach Today. Check-in, Staples, Swaps and Habit appear in the progress bar.
 
-**After setup:** bottom navigation with **Today**, **Progress**, **Shopping** and **Preferences**. Shopping lists swap and habit items with amounts for one week (servings = times per week; habit = daily portion x 7). Preferences summarizes the setup choices and lets you edit the daily reminder time. The prototype simulates the notification inside the app.
+**After setup:** bottom navigation with **Today**, **Progress** and **Preferences**. Preferences summarizes the setup choices and lets you edit the daily reminder time. The prototype simulates the notification inside the app.
 
 The daily goal is +15 g of added fiber. State is saved in `localStorage` under `fibrering-v1`. Use **Restart** on the Progress tab to clear it.
 

@@ -11,8 +11,7 @@
     overview: {id: '1497888329096-51c27beff665', pos: '60% 50%'},  // two bowls of oatmeal with fruit
     today:    {id: '1593450298197-e6031f033a44', pos: '50% 55%'},  // a yogurt and granola parfait
     progress: {id: '1547592180-85f173990554', pos: '50% 55%'},  // a colorful quinoa bowl with green beans and tomatoes
-    prefs:    {id: '1615161581810-f6cb0cb18c69', pos: '50% 50%'},  // a bright breakfast table
-    shopping: {id: '1791672558438-2b707a9180b4', pos: '50% 50%'}   // a rustic breakfast table with bread and eggs
+    prefs:    {id: '1615161581810-f6cb0cb18c69', pos: '50% 50%'}   // a bright breakfast table
   };
   // One fixed size per photo, so the copies preloaded below are the exact files the screens use.
   const url = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&h=820&q=80`;
