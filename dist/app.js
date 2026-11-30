@@ -3,7 +3,7 @@ var MEALS=["Breakfast","Lunch","Dinner","Snack"];
 var CATS=[
 {id:"grains",name:"Grains",icon:'<path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 8c1-2 3-2 4-4m1 4c1-1.5 2.5-2 4-2"/>'},
 {id:"breads",name:"Breads",icon:'<path d="M6 20v-9a4 4 0 0 1-2-3.5C4 4 8 3.5 12 3.5S20 4 20 7.5a4 4 0 0 1-2 3.5v9Z"/>'},
-{id:"breakfast",name:"Breakfast foods",icon:'<path d="M4 9h13v5a6 6 0 0 1-12 0Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3m4-3v3"/>'},
+{id:"breakfast",name:"Cereal",icon:'<path d="M3 11h18a9 9 0 0 1-18 0Z"/><circle cx="7" cy="8" r="1"/><circle cx="12" cy="6" r="1"/><circle cx="17" cy="8" r="1"/>'},
 {id:"pasta",name:"Pasta",icon:'<path d="M4 7c2-2 4 2 6 0s4 2 6 0 3-1 4 0M4 12c2-2 4 2 6 0s4 2 6 0 3-1 4 0M4 17c2-2 4 2 6 0s4 2 6 0 3-1 4 0"/>'},
 {id:"snacks",name:"Snacks",icon:'<path d="M6 10h12l-2 11H8Z"/><path d="M7 10a2.5 2.5 0 0 1 3-4 2.5 2.5 0 0 1 4 0 2.5 2.5 0 0 1 3 4"/>'},
 {id:"sides",name:"Sides & drinks",icon:'<path d="M20 4C9 3 3 10 7 16s14 2 13-12ZM5 21l10-11"/>'}];
@@ -16,7 +16,7 @@ var STAPLES=[
 {id:"tortilla",cat:"breads",name:"Flour tortillas",freq:3},
 {id:"bagel",cat:"breads",name:"Plain bagels",freq:3},
 {id:"cereal",cat:"breakfast",name:"Standard cereal",freq:3},
-{id:"pancakes",cat:"breakfast",name:"Pancakes",freq:3},
+{id:"pancakes",cat:"grains",name:"Pancakes",freq:3},
 {id:"pasta",cat:"pasta",name:"White pasta",freq:3},
 {id:"noodles",cat:"pasta",name:"Egg noodles",freq:3},
 {id:"chips",cat:"snacks",name:"Potato chips",freq:3},
